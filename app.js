@@ -1,0 +1,597 @@
+(() => {
+  'use strict';
+  const C = window.JEMPUTAN || {};
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const params = new URLSearchParams(location.search);
+
+  /* ---------- Always start from the top & from the Wax Seal on page load ---------- */
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+  }
+  if (location.hash) {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+  }
+  window.scrollTo(0, 0);
+
+  /* ---------- Guest name from ?to=Nama ---------- */
+  const guest = (params.get('to') || '').trim().slice(0, 60);
+  if (guest) {
+    $('#guest-name').textContent = guest;
+    const gl = $('#guest-line');
+    gl.textContent = guest;
+    gl.hidden = false;
+  }
+
+  /* ---------- Anime.js Cover Text Animation (#cover-title & envelope text) ---------- */
+  const coverTitle = $('#cover-title');
+  if (coverTitle && !reduce && window.anime) {
+    const words = coverTitle.textContent.trim().split(/\s+/);
+    coverTitle.innerHTML = words.map((w) => `<span class="word">${w}</span>`).join(' ');
+    window.anime.timeline({ easing: 'easeOutExpo' })
+      .add({
+        targets: '#cover-title .word',
+        opacity: [0, 1],
+        translateY: [20, 0],
+        rotateZ: [3, 0],
+        duration: 1100,
+        delay: window.anime.stagger(130, { start: 220 })
+      })
+      .add({
+        targets: ['.envelope__to', '.envelope__name'],
+        opacity: [0, 1],
+        translateY: [12, 0],
+        duration: 850,
+        delay: window.anime.stagger(120)
+      }, '-=650');
+  }
+
+  /* ---------- 5-Second Idle Timer for Curved "SENTUH MOHOR UNTUK MEMBUKA" ---------- */
+  const sealArc = $('#seal-arc');
+  let sealPromptTimer = 0;
+  if (sealArc) {
+    sealPromptTimer = setTimeout(() => {
+      if (state === 'sealed') {
+        sealArc.classList.add('is-shown');
+      }
+    }, 5000);
+  }
+
+  /* ---------- Interactive Tilt & Pointer Shine on Wax Seal Gold Monogram ---------- */
+  const rootStyle = document.documentElement.style;
+  let tiltActive = false;
+
+  function applyShine(nx, ny) {
+    const sx = Math.round(50 + nx * 42);
+    const sy = Math.round(50 + ny * 42);
+    const angle = Math.round(120 + nx * 50 - ny * 30);
+    rootStyle.setProperty('--shine-x', `${sx}%`);
+    rootStyle.setProperty('--shine-y', `${sy}%`);
+    rootStyle.setProperty('--shine-angle', `${angle}deg`);
+    rootStyle.setProperty('--tilt-x', `${(-ny * 7.5).toFixed(2)}deg`);
+    rootStyle.setProperty('--tilt-y', `${(nx * 7.5).toFixed(2)}deg`);
+  }
+
+  function handleOrientation(e) {
+    if (e.gamma == null && e.beta == null) return;
+    tiltActive = true;
+    const nx = Math.max(-1, Math.min(1, (e.gamma || 0) / 25));
+    const ny = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 25));
+    applyShine(nx, ny);
+  }
+
+  if (!reduce) {
+    if ('DeviceOrientationEvent' in window && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+      window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+    }
+    window.addEventListener('pointermove', (e) => {
+      if (tiltActive) return;
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+      applyShine(nx, ny);
+    }, { passive: true });
+  }
+
+  function requestTiltPermissionIfNeeded() {
+    if (
+      !reduce &&
+      typeof DeviceOrientationEvent !== 'undefined' &&
+      typeof DeviceOrientationEvent.requestPermission === 'function'
+    ) {
+      DeviceOrientationEvent.requestPermission()
+        .then((res) => {
+          if (res === 'granted') {
+            window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
+  /* ---------- Illustration & music ---------- */
+  if (C.illustration) {
+    const img = $('#illustration');
+    img.src = C.illustration;
+    img.hidden = false;
+    $('#arch-lattice').style.opacity = '.35';
+  }
+  const audio = $('#bgm');
+  const musicBtn = $('#music-btn');
+  if (C.music) {
+    audio.src = C.music;
+    musicBtn.hidden = false;
+    musicBtn.addEventListener('click', () => (audio.paused ? playMusic() : pauseMusic()));
+  }
+  function playMusic() { audio.play().then(() => musicBtn.setAttribute('aria-pressed', 'true')).catch(() => {}); }
+  function pauseMusic() { audio.pause(); musicBtn.setAttribute('aria-pressed', 'false'); }
+
+  /* ---------- Links: Apple Maps (left), Google Maps (center), Waze (right), Calendar ---------- */
+  const q = encodeURIComponent(C.coordinates || C.address);
+  const amapsBtn = $('#amaps-btn');
+  if (amapsBtn) {
+    amapsBtn.href = C.coordinates
+      ? `https://maps.apple.com/?ll=${encodeURIComponent(C.coordinates)}&q=${encodeURIComponent(C.title)}`
+      : `https://maps.apple.com/?q=${q}`;
+  }
+  $('#gmaps-btn').href = `https://www.google.com/maps/search/?api=1&query=${q}`;
+  $('#waze-btn').href = C.coordinates
+    ? `https://waze.com/ul?ll=${encodeURIComponent(C.coordinates)}&navigate=yes`
+    : `https://waze.com/ul?q=${q}&navigate=yes`;
+  const mf = $('#map-frame');
+  if (mf) mf.src = `https://maps.google.com/maps?q=${q}&z=15&output=embed`;
+
+  const toCal = (iso) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  $('#cal-btn').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+    + `&text=${encodeURIComponent(C.title)}`
+    + `&dates=${toCal(C.start)}/${toCal(C.end)}`
+    + `&location=${encodeURIComponent(C.address)}`
+    + `&details=${encodeURIComponent('Jemputan majlis perkahwinan Ain & Syamim. ' + location.href.split('?')[0])}`;
+
+  /* ---------- Schedule ---------- */
+  if (Array.isArray(C.schedule) && C.schedule.length) {
+    const ol = $('#timeline');
+    C.schedule.forEach((it) => {
+      const li = document.createElement('li');
+      const t = document.createElement('time'); t.textContent = it.time;
+      const s = document.createElement('span'); s.textContent = it.title;
+      li.append(t, s); ol.append(li);
+    });
+    ol.hidden = false;
+    $('#timeline-empty').hidden = true;
+  }
+
+  /* ---------- Hero entrance order ---------- */
+  $$('.hero [data-enter]').forEach((el, n) => el.style.setProperty('--i', n));
+
+  /* =============================================================
+     Opening: tap the wax seal, the envelope flap lifts and the
+     envelope slides away. Then tap or drag the bow to untie the
+     silk ribbon across the garden.
+     ============================================================= */
+  const cover = $('#cover');
+  const env = $('#envelope');
+  const bow = $('#bow');
+  const dock = $('#dock');
+  const hero = $('.hero');
+  const names = $('.hero__names');
+  const heroScroll = $('#hero-scroll');
+  const UNTIE_AT = 56;
+  let state = 'sealed';
+  let drag = null;
+  let ignoreClick = false;
+  let scrollHintTimer = 0;
+  let userHasScrolled = false;
+
+  window.addEventListener('scroll', () => {
+    if (state === 'open' && window.scrollY > 24) {
+      userHasScrolled = true;
+      clearTimeout(scrollHintTimer);
+    }
+  }, { passive: true });
+
+  env.addEventListener('click', () => {
+    if (state !== 'sealed') return;
+    state = 'closed';
+    clearTimeout(sealPromptTimer);
+    if (sealArc) sealArc.classList.remove('is-shown');
+    requestTiltPermissionIfNeeded();
+    if (navigator.vibrate) navigator.vibrate(10);
+    if (C.music) playMusic();
+    cover.classList.add('is-opening');
+    setTimeout(() => {
+      env.hidden = true;
+      bow.removeAttribute('tabindex');
+      bow.focus({ preventScroll: true });
+    }, reduce ? 50 : 1700);
+  });
+
+  const setBow = (dx, dy) => {
+    bow.style.setProperty('--dx', dx + 'px');
+    bow.style.setProperty('--dy', dy + 'px');
+    bow.style.setProperty('--rot', Math.max(-12, Math.min(12, dx * 0.08)) + 'deg');
+  };
+
+  function endDrag() {
+    if (!drag) return;
+    try { bow.releasePointerCapture(drag.id); } catch (_) {}
+    drag = null;
+    cover.classList.remove('is-dragging');
+  }
+
+  bow.addEventListener('pointerdown', (e) => {
+    if (state !== 'closed' || e.button > 0) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+    try { bow.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+
+  bow.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    const dist = Math.hypot(dx, dy);
+    if (!drag.moved && dist > 6) { drag.moved = true; cover.classList.add('is-dragging'); }
+    if (!drag.moved) return;
+    setBow(dx * 0.35, dy * 0.35);
+    if (dist > UNTIE_AT) { endDrag(); ignoreClick = true; untie(); }
+  });
+
+  const release = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const moved = drag.moved;
+    endDrag();
+    if (moved) { ignoreClick = true; setBow(0, 0); }
+  };
+  bow.addEventListener('pointerup', release);
+  bow.addEventListener('pointercancel', release);
+
+  bow.addEventListener('click', () => {
+    if (ignoreClick) { ignoreClick = false; return; }
+    untie();
+  });
+
+  function untie() {
+    if (state !== 'closed') return;
+    state = 'open';
+    window.scrollTo(0, 0);
+    if (navigator.vibrate) navigator.vibrate(12);
+    cover.classList.add('is-untied');
+    const [tGone, tHide] = reduce ? [200, 0] : [900, 400];
+    setTimeout(() => {
+      cover.classList.add('is-gone');
+      document.body.classList.remove('is-locked');
+      hero.classList.add('is-in');
+      setTimeout(() => {
+        cover.hidden = true;
+        dock.classList.add('is-shown');
+        syncDockPill();
+        names.setAttribute('tabindex', '-1');
+        names.focus({ preventScroll: true });
+        if (heroScroll) {
+          scrollHintTimer = setTimeout(() => {
+            if (!userHasScrolled && window.scrollY <= 24) {
+              heroScroll.classList.add('is-shown');
+            }
+          }, 10000);
+        }
+      }, tHide);
+    }, tGone);
+  }
+
+  /* ---------- One-Time Scroll Reveal (text stays intact once revealed, never disappears) ---------- */
+  const revealEls = $$('[data-reveal]');
+  if (reduce || !('IntersectionObserver' in window)) {
+    revealEls.forEach((el) => el.classList.add('is-visible'));
+  } else {
+    const ro = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-visible');
+        ro.unobserve(e.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    revealEls.forEach((el) => ro.observe(el));
+  }
+
+  /* ---------- Smooth Sliding Dock Pill & Scroll-Linked Curtain Opening ---------- */
+  const navLinks = $$('.dock__item[href]');
+  const navMap = new Map(navLinks.map((a) => [a.getAttribute('href').slice(1), a]));
+  const dockPill = $('#dock-pill');
+  const aturcaraSec = $('#aturcara');
+  let activeId = 'utama';
+  let navLockUntil = 0;
+
+  function syncDockPill() {
+    const activeEl = navMap.get(activeId);
+    if (!activeEl || !dockPill) return;
+    const x = activeEl.offsetLeft;
+    dockPill.style.setProperty('--pill-x', `${x}px`);
+  }
+
+  function setActiveDock(id) {
+    if (!navMap.has(id)) return;
+    activeId = id;
+    navMap.forEach((a, key) => a.classList.toggle('is-active', key === id));
+    syncDockPill();
+  }
+
+  window.addEventListener('resize', syncDockPill, { passive: true });
+  setTimeout(syncDockPill, 60);
+
+  navLinks.forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const id = a.getAttribute('href').slice(1);
+      const targetEl = document.getElementById(id);
+      if (!targetEl) return;
+      e.preventDefault();
+      navLockUntil = performance.now() + 900;
+      setActiveDock(id);
+      targetEl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+
+  const spyIds = ['utama', 'majlis', 'lokasi', 'rsvp', 'ucapan'];
+  const spyEls = spyIds.map((id) => document.getElementById(id)).filter(Boolean);
+  let ticking = false;
+
+  function onScrollFrame() {
+    ticking = false;
+    const vh = window.innerHeight;
+
+    // 1. Update scroll-driven curtain opening (--drape-open: 0 when closed above, 1 when scrolled down into view)
+    if (aturcaraSec) {
+      if (reduce) {
+        aturcaraSec.style.setProperty('--drape-open', '1');
+      } else {
+        const rect = aturcaraSec.getBoundingClientRect();
+        const raw = (vh * 0.85 - rect.top) / (vh * 0.55);
+        const openVal = Math.max(0, Math.min(1, raw));
+        aturcaraSec.style.setProperty('--drape-open', openVal.toFixed(3));
+      }
+    }
+
+    // 2. Update active dock icon
+    if (performance.now() < navLockUntil) return;
+    const probeY = vh * 0.38;
+    let bestId = spyIds[0];
+    let bestDist = Infinity;
+    for (const el of spyEls) {
+      const r = el.getBoundingClientRect();
+      if (r.top <= probeY && r.bottom >= probeY * 0.5) {
+        bestId = el.id;
+        bestDist = 0;
+      } else {
+        const d = Math.abs(r.top - probeY);
+        if (d < bestDist) {
+          bestDist = d;
+          bestId = el.id;
+        }
+      }
+    }
+    if (bestId !== activeId) {
+      setActiveDock(bestId);
+    }
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(onScrollFrame);
+      ticking = true;
+    }
+  }, { passive: true });
+  onScrollFrame();
+
+  /* ---------- Countdown ---------- */
+  const target = new Date(C.start).getTime();
+  const nums = { d: $('[data-unit="d"]'), h: $('[data-unit="h"]'), m: $('[data-unit="m"]'), s: $('[data-unit="s"]') };
+  const pad = (n) => String(n).padStart(2, '0');
+  let timer = 0;
+  function tick() {
+    let diff = Math.max(0, target - Date.now());
+    if (diff === 0) {
+      $('#countdown').hidden = true; $('#countdown-done').hidden = false; $('#cal-btn').hidden = true;
+      clearInterval(timer);
+      return;
+    }
+    const d = Math.floor(diff / 864e5); diff -= d * 864e5;
+    const h = Math.floor(diff / 36e5); diff -= h * 36e5;
+    const m = Math.floor(diff / 6e4); diff -= m * 6e4;
+    const s = Math.floor(diff / 1e3);
+    nums.d.textContent = d; nums.h.textContent = pad(h); nums.m.textContent = pad(m); nums.s.textContent = pad(s);
+  }
+  timer = setInterval(tick, 1000); tick();
+
+  /* ---------- Wishes & Footer Floating Ucapan Rotator (ease appear & disappear) ---------- */
+  const wishList = $('#wishes');
+  const floatingCard = $('#floating-wish-card');
+  const floatingMsg = $('#floating-wish-msg');
+  const floatingAuthor = $('#floating-wish-author');
+
+  const wishesPool = [
+    {
+      nama: 'Keluarga & Sahabat',
+      ucapan: 'Semoga ikatan perkahwinan Ain & Syamim sentiasa dilimpahi sakinah, mawaddah dan rahmah hingga ke Jannah.'
+    },
+    {
+      nama: 'Tetamu Kehormat',
+      ucapan: 'Selamat pengantin baru Ain & Syamim. Semoga kekal bahagia, dimurahkan rezeki dan diberkati Allah SWT sentiasa.'
+    },
+    {
+      nama: 'Rakan Taulan',
+      ucapan: 'Barakallahu lakuma, semoga mahligai yang dibina mekar dengan kasih sayang dan rahmat Ilahi.'
+    }
+  ];
+  let hasCustomWishes = false;
+  let floatIdx = 0;
+
+  function updateFloatingWishDisplay(item) {
+    if (!floatingCard || !floatingMsg || !floatingAuthor) return;
+    floatingCard.classList.add('is-fading');
+    setTimeout(() => {
+      floatingMsg.textContent = `“${item.ucapan}”`;
+      floatingAuthor.textContent = `— ${item.nama}`;
+      floatingCard.classList.remove('is-fading');
+    }, 650);
+  }
+
+  setInterval(() => {
+    if (reduce || wishesPool.length < 2) return;
+    floatIdx = (floatIdx + 1) % wishesPool.length;
+    updateFloatingWishDisplay(wishesPool[floatIdx]);
+  }, 5400);
+
+  function addWish(w, isNew) {
+    if (!hasCustomWishes) {
+      hasCustomWishes = true;
+      wishesPool.length = 0;
+    }
+    wishesPool.unshift({ nama: w.nama, ucapan: w.ucapan });
+    floatIdx = 0;
+    updateFloatingWishDisplay(wishesPool[0]);
+
+    const li = document.createElement('li');
+    li.className = 'wish' + (isNew ? ' is-new' : '');
+    const n = document.createElement('p'); n.className = 'wish__name'; n.textContent = w.nama;
+    const m = document.createElement('p'); m.className = 'wish__msg'; m.textContent = w.ucapan;
+    li.append(n, m);
+    if (isNew) wishList.prepend(li); else wishList.append(li);
+    wishList.hidden = false;
+    $('#wishes-empty').hidden = true;
+  }
+
+  if (C.scriptUrl) {
+    fetch(C.scriptUrl + '?action=wishes')
+      .then((r) => r.json())
+      .then((out) => { if (out.ok && out.wishes) out.wishes.forEach((w) => addWish(w, false)); })
+      .catch(() => {});
+  }
+
+  /* ---------- RSVP with 3D Paper Crease Fold & Envelope Sealing Animation ---------- */
+  const rsvpPaper = $('#rsvp-paper');
+  const rsvpDispatch = $('#rsvp-dispatch');
+  const form = $('#rsvp-form');
+  const status = $('#form-status');
+  const submit = $('#rsvp-submit');
+  const bilField = $('#field-bilangan');
+  const thanks = $('#thanks');
+
+  const submitLabel = $('.btn__label', submit);
+  const bil = $('#f-bilangan');
+  const clampBil = () => {
+    const v = Math.min(10, Math.max(1, parseInt(bil.value, 10) || 1));
+    bil.value = v;
+    $$('.stepper__btn').forEach((b) => { b.disabled = (b.dataset.step < 0 && v <= 1) || (b.dataset.step > 0 && v >= 10); });
+  };
+  $$('.stepper__btn').forEach((b) => b.addEventListener('click', () => { bil.value = (parseInt(bil.value, 10) || 1) + Number(b.dataset.step); clampBil(); }));
+  bil.addEventListener('change', clampBil);
+  clampBil();
+
+  form.addEventListener('change', (e) => {
+    if (e.target.name === 'kehadiran') bilField.hidden = e.target.value !== 'Hadir';
+    const f = e.target.closest('.field'); if (f) f.classList.remove('has-error');
+  });
+  form.addEventListener('input', (e) => { const f = e.target.closest('.field'); if (f) f.classList.remove('has-error'); });
+
+  function validate(data) {
+    const errs = [];
+    if (!data.get('nama').trim()) errs.push('nama');
+    if (!/^[0-9+\-\s()]{7,20}$/.test(data.get('telefon').trim())) errs.push('telefon');
+    if (!data.get('kehadiran')) errs.push('kehadiran');
+    $$('.field', form).forEach((f) => f.classList.remove('has-error'));
+    errs.forEach((name) => $(`[data-for="${name}"]`).closest('.field').classList.add('has-error'));
+    if (errs.length) {
+      const first = form.elements[errs[0]];
+      (first.length ? first[0] : first).focus();
+    }
+    return errs.length === 0;
+  }
+
+  function playLetterFoldEnvelopeAnimation(nama, hadir, bilangan) {
+    $('#thanks-title').textContent = `Terima kasih, ${nama.split(/\s+/)[0]}`;
+    $('#thanks-body').textContent = hadir
+      ? `Kami menantikan kehadiran ${bilangan} orang tetamu pada 27 Mei nanti`
+      : 'Terima kasih atas makluman dan doa anda';
+
+    if (reduce || !rsvpDispatch) {
+      form.hidden = true;
+      thanks.hidden = false;
+      thanks.focus();
+      return;
+    }
+
+    rsvpPaper.classList.add('is-folding');
+    setTimeout(() => {
+      form.hidden = true;
+      rsvpDispatch.hidden = false;
+      // Step 1: Crease-fold the letter panels inward & bring up envelope
+      requestAnimationFrame(() => {
+        rsvpDispatch.classList.add('is-creased');
+      });
+      // Step 2: Slide folded letter into the envelope pocket
+      setTimeout(() => {
+        rsvpDispatch.classList.add('is-inserted');
+      }, 720);
+      // Step 3: Fold envelope top flap down & stamp with AS wax seal
+      setTimeout(() => {
+        rsvpDispatch.classList.add('is-sealed');
+      }, 1300);
+      // Step 4: Transition to thank-you message
+      setTimeout(() => {
+        rsvpDispatch.hidden = true;
+        rsvpDispatch.classList.remove('is-creased', 'is-inserted', 'is-sealed');
+        rsvpPaper.classList.remove('is-folding');
+        thanks.hidden = false;
+        thanks.focus();
+      }, 2550);
+    }, 450);
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    if (!validate(data)) return;
+
+    const nama = data.get('nama').trim();
+    const hadir = data.get('kehadiran') === 'Hadir';
+    const bilangan = hadir ? data.get('bilangan') : '0';
+
+    data.set('jemputan', guest);
+    if (!hadir) data.set('bilangan', '0');
+
+    if (!C.scriptUrl) {
+      if (data.get('ucapan').trim()) addWish({ nama, ucapan: data.get('ucapan').trim() }, true);
+      playLetterFoldEnvelopeAnimation(nama, hadir, bilangan);
+      return;
+    }
+
+    submit.disabled = true; submitLabel.textContent = 'Menghantar…'; status.textContent = '';
+    try {
+      const res = await fetch(C.scriptUrl, { method: 'POST', body: new URLSearchParams(data) });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error || 'Ralat');
+      if (data.get('ucapan').trim()) addWish({ nama, ucapan: data.get('ucapan').trim() }, true);
+      try { localStorage.setItem('rsvp-ain-syamim', '1'); } catch (_) {}
+      playLetterFoldEnvelopeAnimation(nama, hadir, bilangan);
+    } catch (err) {
+      status.textContent = 'Maaf, maklum balas tidak dapat dihantar. Sila cuba lagi';
+    } finally {
+      submit.disabled = false; submitLabel.textContent = 'Hantar Maklum Balas';
+    }
+  });
+
+  $('#rsvp-again').addEventListener('click', () => {
+    form.reset(); clampBil(); bilField.hidden = true; thanks.hidden = true;
+    if (rsvpDispatch) {
+      rsvpDispatch.hidden = true;
+      rsvpDispatch.classList.remove('is-creased', 'is-inserted', 'is-sealed');
+    }
+    rsvpPaper.classList.remove('is-folding');
+    form.hidden = false; status.textContent = '';
+    form.elements.kehadiran[0].focus();
+  });
+  try {
+    if (localStorage.getItem('rsvp-ain-syamim') || localStorage.getItem('rsvp-syamim-ain')) {
+      $('#rsvp-lead').textContent = 'Maklum balas anda telah diterima. Anda boleh menghantar untuk ahli keluarga lain di bawah';
+    }
+  } catch (_) {}
+})();
