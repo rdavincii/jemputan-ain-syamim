@@ -60,36 +60,26 @@
     }, 5000);
   }
 
-  /* ---------- Interactive Tilt & Pointer Shine + Sparkles on Wax Seal, Text & Buttons ---------- */
+  /* ---------- Unified Single Gold Shine + Tilt Engine & Smooth iPhone Drape Lerp ---------- */
   const rootStyle = document.documentElement.style;
   let tiltActive = false;
-  let sparkleDecayTimer = 0;
+  let targetTiltX = 0;
+  let targetTiltY = 0;
+  let smoothTiltX = 0;
+  let smoothTiltY = 0;
+  let lastTiltInputAt = 0;
 
   function applyShine(nx, ny) {
-    const sx = Math.round(50 + nx * 42);
-    const sy = Math.round(50 + ny * 42);
-    const angle = Math.round(120 + nx * 50 - ny * 30);
-    const shiftPct = (nx * 38).toFixed(2);
-    rootStyle.setProperty('--shine-x', `${sx}%`);
-    rootStyle.setProperty('--shine-y', `${sy}%`);
-    rootStyle.setProperty('--shine-angle', `${angle}deg`);
-    rootStyle.setProperty('--tilt-x', `${(-ny * 7.5).toFixed(2)}deg`);
-    rootStyle.setProperty('--tilt-y', `${(nx * 7.5).toFixed(2)}deg`);
-    rootStyle.setProperty('--tilt-num-x', nx.toFixed(3));
-    rootStyle.setProperty('--tilt-num-y', ny.toFixed(3));
-    rootStyle.setProperty('--tilt-shift', `${shiftPct}%`);
-    rootStyle.setProperty('--sparkle-boost', '1.35');
-    clearTimeout(sparkleDecayTimer);
-    sparkleDecayTimer = setTimeout(() => {
-      rootStyle.setProperty('--sparkle-boost', '1');
-    }, 320);
+    targetTiltX = Math.max(-1, Math.min(1, nx));
+    targetTiltY = Math.max(-1, Math.min(1, ny));
+    lastTiltInputAt = performance.now();
   }
 
   function handleOrientation(e) {
     if (e.gamma == null && e.beta == null) return;
     tiltActive = true;
-    const nx = Math.max(-1, Math.min(1, (e.gamma || 0) / 25));
-    const ny = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 25));
+    const nx = Math.max(-1, Math.min(1, (e.gamma || 0) / 24));
+    const ny = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 24));
     applyShine(nx, ny);
   }
 
@@ -474,23 +464,38 @@
     });
   });
 
-  const spyIds = ['utama', 'majlis', 'lokasi', 'rsvp', 'ucapan'];
+  const spyIds = ['utama', 'majlis', 'rsvp', 'ucapan'];
   const spyEls = spyIds.map((id) => document.getElementById(id)).filter(Boolean);
+  const drapeL = $('.drape-l-scroll');
+  const drapeR = $('.drape-r-scroll');
+  let curtainTarget = 0;
+  let curtainCurrent = 0;
   let ticking = false;
+
+  function applyDrapeTransform(v) {
+    if (!drapeL || !drapeR) return;
+    const tx = ((1 - v) * 28 - v * 32).toFixed(3);
+    const rot = (v * 4.5).toFixed(3);
+    const sx = (1.08 - v * 0.12).toFixed(4);
+    const tf = `translate3d(${tx}%, 0, 0) rotate(${rot}deg) scaleX(${sx})`;
+    drapeL.style.transform = tf;
+    drapeR.style.transform = tf;
+  }
 
   function onScrollFrame() {
     ticking = false;
     const vh = window.innerHeight;
 
-    // 1. Update scroll-driven curtain opening (--drape-open: 0 when closed above, 1 when scrolled down into view)
+    // 1. Compute target curtain opening (lerped smoothly in main rAF loop to prevent iOS Safari jitter)
     if (aturcaraSec) {
       if (reduce) {
-        aturcaraSec.style.setProperty('--drape-open', '1');
+        curtainTarget = 1;
+        curtainCurrent = 1;
+        applyDrapeTransform(1);
       } else {
         const rect = aturcaraSec.getBoundingClientRect();
-        const raw = (vh * 0.92 - rect.top) / (vh * 0.88);
-        const openVal = Math.max(0, Math.min(1, raw));
-        aturcaraSec.style.setProperty('--drape-open', openVal.toFixed(3));
+        const raw = (vh * 0.92 - rect.top) / (vh * 0.85);
+        curtainTarget = Math.max(0, Math.min(1, raw));
       }
     }
 
@@ -524,6 +529,36 @@
     }
   }, { passive: true });
   onScrollFrame();
+
+  // Unified 60fps loop: drives the SINGLE moving + tilt-following gold shine AND smooth curtain lerp
+  if (!reduce) {
+    const tickVisuals = (now) => {
+      // Smoothly damp device tilt / pointer input
+      smoothTiltX += (targetTiltX - smoothTiltX) * 0.12;
+      smoothTiltY += (targetTiltY - smoothTiltY) * 0.12;
+
+      // Blend autonomous motion with tilt so ONE single shine moves continuously and follows tilt
+      const tiltWeight = Math.min(1, Math.hypot(smoothTiltX, smoothTiltY) * 1.4);
+      const autoX = Math.sin(now * 0.0013) * 34;
+      const autoY = Math.cos(now * 0.0010) * 24;
+      const posX = Math.max(12, Math.min(88, 50 + autoX * (1 - tiltWeight * 0.55) + smoothTiltX * 38));
+      const posY = Math.max(14, Math.min(86, 50 + autoY * (1 - tiltWeight * 0.55) + smoothTiltY * 36));
+
+      rootStyle.setProperty('--shine-pos', `${posX.toFixed(2)}%`);
+      rootStyle.setProperty('--shine-pos-y', `${posY.toFixed(2)}%`);
+      rootStyle.setProperty('--tilt-x', `${(-smoothTiltY * 7).toFixed(2)}deg`);
+      rootStyle.setProperty('--tilt-y', `${(smoothTiltX * 7).toFixed(2)}deg`);
+
+      // Smooth exponential lerp for #aturcara curtains (zero jitter on iPhone)
+      if (Math.abs(curtainTarget - curtainCurrent) > 0.0005) {
+        curtainCurrent += (curtainTarget - curtainCurrent) * 0.085;
+        applyDrapeTransform(curtainCurrent);
+      }
+
+      requestAnimationFrame(tickVisuals);
+    };
+    requestAnimationFrame(tickVisuals);
+  }
 
   /* ---------- Countdown ---------- */
   const target = new Date(C.start).getTime();

@@ -20,7 +20,7 @@ window.JEMPUTAN = {
   illustration: "",
 
   // 3. Background music (optional), e.g. "assets/lagu.mp3". "" hides the button.
-  music: "assets/wedding-bgm.wav?v=12",
+  music: "assets/wedding-bgm.mp3?v=13",
 
   // 4. Aturcara. Leave empty until ready. Example:
   //    { time: "12:00 tgh", title: "Ketibaan tetamu" },
