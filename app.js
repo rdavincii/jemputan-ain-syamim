@@ -47,9 +47,11 @@
       }, '-=650');
   }
 
-  /* ---------- 5-Second Idle Timer for Curved "SENTUH MOHOR UNTUK MEMBUKA" ---------- */
+  /* ---------- 5-Second Idle Timers for Wax Seal & Ribbon Prompts ---------- */
   const sealArc = $('#seal-arc');
+  const ribbonHint = $('#ribbon-hint');
   let sealPromptTimer = 0;
+  let ribbonPromptTimer = 0;
   if (sealArc) {
     sealPromptTimer = setTimeout(() => {
       if (state === 'sealed') {
@@ -58,19 +60,29 @@
     }, 5000);
   }
 
-  /* ---------- Interactive Tilt & Pointer Shine on Wax Seal Gold Monogram ---------- */
+  /* ---------- Interactive Tilt & Pointer Shine + Sparkles on Wax Seal, Text & Buttons ---------- */
   const rootStyle = document.documentElement.style;
   let tiltActive = false;
+  let sparkleDecayTimer = 0;
 
   function applyShine(nx, ny) {
     const sx = Math.round(50 + nx * 42);
     const sy = Math.round(50 + ny * 42);
     const angle = Math.round(120 + nx * 50 - ny * 30);
+    const shiftPct = (nx * 38).toFixed(2);
     rootStyle.setProperty('--shine-x', `${sx}%`);
     rootStyle.setProperty('--shine-y', `${sy}%`);
     rootStyle.setProperty('--shine-angle', `${angle}deg`);
     rootStyle.setProperty('--tilt-x', `${(-ny * 7.5).toFixed(2)}deg`);
     rootStyle.setProperty('--tilt-y', `${(nx * 7.5).toFixed(2)}deg`);
+    rootStyle.setProperty('--tilt-num-x', nx.toFixed(3));
+    rootStyle.setProperty('--tilt-num-y', ny.toFixed(3));
+    rootStyle.setProperty('--tilt-shift', `${shiftPct}%`);
+    rootStyle.setProperty('--sparkle-boost', '1.35');
+    clearTimeout(sparkleDecayTimer);
+    sparkleDecayTimer = setTimeout(() => {
+      rootStyle.setProperty('--sparkle-boost', '1');
+    }, 320);
   }
 
   function handleOrientation(e) {
@@ -109,7 +121,7 @@
     }
   }
 
-  /* ---------- Illustration & music ---------- */
+  /* ---------- Calming Wedding BGM & Soft Related Sound Effects (Web Audio API) ---------- */
   if (C.illustration) {
     const img = $('#illustration');
     img.src = C.illustration;
@@ -118,12 +130,130 @@
   }
   const audio = $('#bgm');
   const musicBtn = $('#music-btn');
+  let sfxCtx = null;
+  let soundMuted = false;
+
+  function getAudioCtx() {
+    if (reduce || soundMuted) return null;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!sfxCtx) sfxCtx = new AC();
+    if (sfxCtx.state === 'suspended') {
+      sfxCtx.resume().catch(() => {});
+    }
+    return sfxCtx;
+  }
+
+  function playSfx(type) {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const playTone = (freq, startOffset, dur, peakGain, wave = 'sine') => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(freq, now + startOffset);
+      gain.gain.setValueAtTime(0.0001, now + startOffset);
+      gain.gain.linearRampToValueAtTime(peakGain, now + startOffset + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + startOffset);
+      osc.stop(now + startOffset + dur + 0.02);
+    };
+
+    const playNoiseSwish = (startOffset, dur, centerFreq, qVal, peakGain, endFreq) => {
+      const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(centerFreq, now + startOffset);
+      if (endFreq) {
+        filter.frequency.exponentialRampToValueAtTime(endFreq, now + startOffset + dur);
+      }
+      filter.Q.setValueAtTime(qVal, now + startOffset);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(peakGain, now + startOffset);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(now + startOffset);
+    };
+
+    if (type === 'seal') {
+      // Soft wax-seal pop + crisp envelope paper lift + warm 2-note chime
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(175, now);
+      osc.frequency.exponentialRampToValueAtTime(72, now + 0.085);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+
+      playNoiseSwish(0.08, 0.34, 850, 1.8, 0.045, 1350);
+      playTone(587.33, 0.04, 0.9, 0.045, 'sine');  // D5
+      playTone(880.00, 0.16, 1.2, 0.038, 'sine');  // A5
+    } else if (type === 'ribbon') {
+      // Silky satin ribbon slide + delicate harp glissando
+      playNoiseSwish(0.0, 0.48, 620, 2.2, 0.042, 1680);
+      playTone(739.99, 0.04, 0.85, 0.032, 'sine'); // F#5
+      playTone(880.00, 0.14, 0.95, 0.035, 'sine'); // A5
+      playTone(1174.66, 0.25, 1.25, 0.038, 'sine'); // D6
+    } else if (type === 'calendar') {
+      // Soft crystalline calendar bell chime
+      playTone(880.00, 0.0, 0.65, 0.045, 'sine');  // A5
+      playTone(1174.66, 0.11, 0.95, 0.042, 'sine'); // D6
+    } else if (type === 'rsvp') {
+      // Tri-fold paper crease rustles + envelope tuck + wax-seal stamp chime
+      playNoiseSwish(0.05, 0.22, 980, 2.4, 0.048, 720);
+      playNoiseSwish(0.28, 0.22, 1080, 2.4, 0.045, 760);
+      playNoiseSwish(0.75, 0.35, 680, 1.9, 0.042, 1120);
+      playTone(587.33, 1.32, 0.75, 0.035, 'sine'); // D5
+      playTone(739.99, 1.42, 0.85, 0.038, 'sine'); // F#5
+      playTone(880.00, 1.52, 1.15, 0.042, 'sine'); // A5
+    }
+  }
+
   if (C.music) {
     audio.src = C.music;
+    audio.volume = 0.36;
     musicBtn.hidden = false;
-    musicBtn.addEventListener('click', () => (audio.paused ? playMusic() : pauseMusic()));
+    musicBtn.addEventListener('click', () => {
+      if (audio.paused) {
+        soundMuted = false;
+        playMusic();
+      } else {
+        soundMuted = true;
+        pauseMusic();
+      }
+      setTimeout(syncDockPill, 20);
+    });
   }
-  function playMusic() { audio.play().then(() => musicBtn.setAttribute('aria-pressed', 'true')).catch(() => {}); }
+  function playMusic() {
+    if (!C.music) return;
+    audio.volume = 0.04;
+    audio.play().then(() => {
+      musicBtn.setAttribute('aria-pressed', 'true');
+      let v = 0.04;
+      const fade = setInterval(() => {
+        v = Math.min(0.36, v + 0.04);
+        audio.volume = v;
+        if (v >= 0.36) clearInterval(fade);
+      }, 180);
+    }).catch(() => {});
+  }
   function pauseMusic() { audio.pause(); musicBtn.setAttribute('aria-pressed', 'false'); }
 
   /* ---------- Links: Apple Maps (left), Google Maps (center), Waze (right), Calendar ---------- */
@@ -142,11 +272,13 @@
   if (mf) mf.src = `https://maps.google.com/maps?q=${q}&z=15&output=embed`;
 
   const toCal = (iso) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  $('#cal-btn').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+  const calBtn = $('#cal-btn');
+  calBtn.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
     + `&text=${encodeURIComponent(C.title)}`
     + `&dates=${toCal(C.start)}/${toCal(C.end)}`
     + `&location=${encodeURIComponent(C.address)}`
     + `&details=${encodeURIComponent('Jemputan majlis perkahwinan Ain & Syamim. ' + location.href.split('?')[0])}`;
+  calBtn.addEventListener('click', () => playSfx('calendar'));
 
   /* ---------- Schedule ---------- */
   if (Array.isArray(C.schedule) && C.schedule.length) {
@@ -197,8 +329,17 @@
     if (sealArc) sealArc.classList.remove('is-shown');
     requestTiltPermissionIfNeeded();
     if (navigator.vibrate) navigator.vibrate(10);
+    playSfx('seal');
     if (C.music) playMusic();
     cover.classList.add('is-opening');
+    // Start 5-second idle timer for floating ribbon prompt (no shape)
+    if (ribbonHint) {
+      ribbonPromptTimer = setTimeout(() => {
+        if (state === 'closed') {
+          ribbonHint.classList.add('is-shown');
+        }
+      }, 5000);
+    }
     setTimeout(() => {
       env.hidden = true;
       bow.removeAttribute('tabindex');
@@ -253,8 +394,11 @@
   function untie() {
     if (state !== 'closed') return;
     state = 'open';
+    clearTimeout(ribbonPromptTimer);
+    if (ribbonHint) ribbonHint.classList.remove('is-shown');
     window.scrollTo(0, 0);
     if (navigator.vibrate) navigator.vibrate(12);
+    playSfx('ribbon');
     cover.classList.add('is-untied');
     const [tGone, tHide] = reduce ? [200, 0] : [900, 400];
     setTimeout(() => {
@@ -344,7 +488,7 @@
         aturcaraSec.style.setProperty('--drape-open', '1');
       } else {
         const rect = aturcaraSec.getBoundingClientRect();
-        const raw = (vh * 0.85 - rect.top) / (vh * 0.55);
+        const raw = (vh * 0.92 - rect.top) / (vh * 0.88);
         const openVal = Math.max(0, Math.min(1, raw));
         aturcaraSec.style.setProperty('--drape-open', openVal.toFixed(3));
       }
@@ -507,6 +651,7 @@
   }
 
   function playLetterFoldEnvelopeAnimation(nama, hadir, bilangan) {
+    playSfx('rsvp');
     $('#thanks-title').textContent = `Terima kasih, ${nama.split(/\s+/)[0]}`;
     $('#thanks-body').textContent = hadir
       ? `Kami menantikan kehadiran ${bilangan} orang tetamu pada 27 Mei nanti`
@@ -591,7 +736,7 @@
   });
   try {
     if (localStorage.getItem('rsvp-ain-syamim') || localStorage.getItem('rsvp-syamim-ain')) {
-      $('#rsvp-lead').textContent = 'Maklum balas anda telah diterima. Anda boleh menghantar untuk ahli keluarga lain di bawah';
+      $('#rsvp-lead').innerHTML = '<span class="rsvp-lead__line">Maklum Balas Anda Telah Diterima</span><span class="rsvp-lead__line">Hantar Untuk Ahli Keluarga Lain Di Bawah</span>';
     }
   } catch (_) {}
 })();
