@@ -39,11 +39,10 @@
         delay: window.anime.stagger(130, { start: 220 })
       })
       .add({
-        targets: ['.envelope__to', '.envelope__name'],
+        targets: ['.envelope__name'],
         opacity: [0, 1],
         translateY: [12, 0],
-        duration: 850,
-        delay: window.anime.stagger(120)
+        duration: 850
       }, '-=650');
   }
 
@@ -530,22 +529,25 @@
   }, { passive: true });
   onScrollFrame();
 
-  // Unified 60fps loop: drives the SINGLE moving + tilt-following gold shine AND smooth curtain lerp
+  // Unified 60fps loop: drives the ONE-WAY left-to-right gold shine (with tilt offset) AND smooth curtain lerp
   if (!reduce) {
     const tickVisuals = (now) => {
       // Smoothly damp device tilt / pointer input
       smoothTiltX += (targetTiltX - smoothTiltX) * 0.12;
       smoothTiltY += (targetTiltY - smoothTiltY) * 0.12;
 
-      // Blend autonomous motion with tilt so ONE single shine moves continuously and follows tilt
-      const tiltWeight = Math.min(1, Math.hypot(smoothTiltX, smoothTiltY) * 1.4);
-      const autoX = Math.sin(now * 0.0013) * 34;
-      const autoY = Math.cos(now * 0.0010) * 24;
-      const posX = Math.max(12, Math.min(88, 50 + autoX * (1 - tiltWeight * 0.55) + smoothTiltX * 38));
-      const posY = Math.max(14, Math.min(86, 50 + autoY * (1 - tiltWeight * 0.55) + smoothTiltY * 36));
+      // One-way left-to-right loop (0 -> 1 sawtooth, never goes backwards), shifted by tilt
+      const rawPhase = ((now * 0.00021 + smoothTiltX * 0.28) % 1 + 1) % 1;
+      const posX = -14 + rawPhase * 128; // Moves strictly left (-14%) to right (+114%), then loops from start
+      const posY = Math.max(14, Math.min(86, 50 + Math.sin(rawPhase * Math.PI * 2) * 18 + smoothTiltY * 34));
+
+      // Icon glint peaks when the left-to-right wave passes over the left icon region (8%..28%)
+      const iconDist = Math.abs(posX - 18);
+      const iconGlint = Math.max(0, 1 - iconDist / 14);
 
       rootStyle.setProperty('--shine-pos', `${posX.toFixed(2)}%`);
       rootStyle.setProperty('--shine-pos-y', `${posY.toFixed(2)}%`);
+      rootStyle.setProperty('--icon-glint', iconGlint.toFixed(3));
       rootStyle.setProperty('--tilt-x', `${(-smoothTiltY * 7).toFixed(2)}deg`);
       rootStyle.setProperty('--tilt-y', `${(smoothTiltX * 7).toFixed(2)}deg`);
 
