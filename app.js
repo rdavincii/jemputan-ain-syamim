@@ -380,6 +380,100 @@
     untie();
   });
 
+  /* ---------- Dusty Gold Particle Overlay (Activates After Opening the Ribbon) ---------- */
+  const dustCanvas = $('#gold-dust');
+  let dustRunning = false;
+
+  function startGoldDust() {
+    if (reduce || !dustCanvas || dustRunning) return;
+    const ctx = dustCanvas.getContext('2d');
+    if (!ctx) return;
+    dustRunning = true;
+    dustCanvas.classList.add('is-active');
+
+    let w = 0;
+    let h = 0;
+    const resizeDust = () => {
+      const rect = dustCanvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = rect.width || window.innerWidth;
+      h = rect.height || window.innerHeight;
+      dustCanvas.width = Math.round(w * dpr);
+      dustCanvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resizeDust();
+    window.addEventListener('resize', resizeDust, { passive: true });
+
+    const particles = [];
+    // Ambient floating dusty gold motes across the top layer
+    for (let i = 0; i < 32; i++) {
+      particles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 0.9 + Math.random() * 1.9,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: -0.14 - Math.random() * 0.28,
+        alpha: 0.18 + Math.random() * 0.48,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.015 + Math.random() * 0.022,
+        burst: false
+      });
+    }
+    // Gentle ribbon-opening burst of warm gold dust from the knot center
+    for (let i = 0; i < 20; i++) {
+      const angle = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.3;
+      const spd = 0.45 + Math.random() * 1.35;
+      particles.push({
+        x: w * 0.5 + (Math.random() - 0.5) * 36,
+        y: h * 0.52 + (Math.random() - 0.5) * 24,
+        r: 1.1 + Math.random() * 2.1,
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd - 0.25,
+        alpha: 0.72,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.025,
+        burst: true
+      });
+    }
+
+    const renderDust = () => {
+      ctx.clearRect(0, 0, w, h);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.phase += p.speed;
+        p.x += p.vx + Math.sin(p.phase) * 0.14 + smoothTiltX * 0.25;
+        p.y += p.vy;
+
+        if (p.burst) {
+          p.vx *= 0.985;
+          p.vy = p.vy * 0.985 - 0.004;
+          p.alpha -= 0.0045;
+          if (p.alpha <= 0.02) {
+            particles.splice(i, 1);
+            continue;
+          }
+        } else {
+          if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
+          if (p.x < -10) p.x = w + 10;
+          if (p.x > w + 10) p.x = -10;
+        }
+
+        const twinkle = p.burst ? p.alpha : p.alpha * (0.55 + 0.45 * Math.sin(p.phase));
+        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.2);
+        grad.addColorStop(0, `rgba(255, 248, 224, ${Math.min(1, twinkle * 1.15).toFixed(3)})`);
+        grad.addColorStop(0.4, `rgba(218, 178, 108, ${twinkle.toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(184, 138, 68, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(renderDust);
+    };
+    requestAnimationFrame(renderDust);
+  }
+
   function untie() {
     if (state !== 'closed') return;
     state = 'open';
@@ -388,6 +482,7 @@
     window.scrollTo(0, 0);
     if (navigator.vibrate) navigator.vibrate(12);
     playSfx('ribbon');
+    startGoldDust();
     cover.classList.add('is-untied');
     const [tGone, tHide] = reduce ? [200, 0] : [900, 400];
     setTimeout(() => {
@@ -691,8 +786,9 @@
   function playLetterFoldEnvelopeAnimation(nama, hadir, bilangan) {
     playSfx('rsvp');
     $('#thanks-title').textContent = `Terima kasih, ${nama.split(/\s+/)[0]}`;
+    const guestCountText = Number(bilangan) === 1 ? 'seorang tetamu' : `${bilangan} orang tetamu`;
     $('#thanks-body').textContent = hadir
-      ? `Kami menantikan kehadiran ${bilangan} orang tetamu pada 27 Mei nanti`
+      ? `Kami menantikan kehadiran ${guestCountText} pada 27 Mei nanti`
       : 'Terima kasih atas makluman dan doa anda';
 
     if (reduce || !rsvpDispatch) {

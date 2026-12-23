@@ -12,8 +12,8 @@ window.JEMPUTAN = {
 
   title: "Walimatul Urus Ain & Syamim",
   address: "PT 602, Taman Sri Dalam Rhu, Kelaboran, 16200 Tumpat, Kelantan",
-  // Optional exact pin, e.g. "6.1702,102.1876". Leave "" to search by address.
-  coordinates: "",
+  // Exact pin: 6°11'43.9"N 102°09'25.3"E
+  coordinates: "6.195528,102.157028",
 
   // 2. Your cute illustration (put the file in /assets and write its path).
   //    e.g. "assets/ilustrasi.png"  — transparent PNG or WebP, ~900px wide.

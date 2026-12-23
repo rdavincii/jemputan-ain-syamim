@@ -561,6 +561,25 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .cover.is-untied .ribbon__band--l { transform: translateX(-104%); }
 .cover.is-untied .ribbon__band--r { transform: translateX(104%); }
 
+/* Dusty gold particle overlay on top layer after untying the ribbon */
+.gold-dust {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100%;
+  max-width: var(--col);
+  height: 100svh;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 35;
+  opacity: 0;
+  transition: opacity 1.4s var(--ease-out);
+}
+.gold-dust.is-active {
+  opacity: 1;
+}
+
 /* =============================================================
    Hero (Text moved lower inside the archway with Ain & Syamim centered)
    ============================================================= */
@@ -1061,43 +1080,41 @@ html.js [data-reveal].is-visible {
   pointer-events: none;
 }
 
-/* 3D Tri-Fold Letter with Soft Paper Creases + Slide into Envelope */
+/* 3D Tri-Fold Letter with Soft Paper Creases + True Pocket Envelope */
 .rsvp-dispatch {
-  padding: 28px 12px 36px;
+  padding: 24px 12px 32px;
   display: flex;
   justify-content: center;
   align-items: center;
 }
 .dispatch-scene {
   position: relative;
-  width: min(100%, 17.5rem);
-  height: 230px;
+  width: min(100%, 16.5rem);
+  height: 220px;
   perspective: 1100px;
 }
 
-/* The 3-panel letter sits in front of the envelope (`z-index: 3`) as it folds,
-   then tucks into the envelope (`z-index: 1`) when sealed */
+/* The 3-panel letter (`z-index: 2`) sits in front of the envelope back (`z-index: 1`)
+   and tucks neatly behind the envelope front pocket (`z-index: 3`) */
 .fold-letter {
   position: absolute;
   left: 50%;
-  top: 6px;
+  top: 4px;
   width: 78%;
-  height: 162px;
+  height: 156px;
   transform: translateX(-50%) translateY(0) scale(1);
   transform-style: preserve-3d;
-  z-index: 3;
-  transition: transform .65s var(--ease-io), opacity .45s ease;
+  z-index: 2;
+  transition: transform .68s var(--ease-io), opacity .4s ease;
 }
 .fold-letter__panel {
   position: absolute;
   left: 0;
   right: 0;
-  height: 54px;
-  padding: 12px 18px;
-  border-inline: 1px solid #DFCGB8;
+  height: 52px;
+  padding: 11px 16px;
   border-inline: 1px solid #DECBB2;
-  background:
-    linear-gradient(180deg, #FDFBF7 0%, #F5EDE0 100%);
+  background: linear-gradient(180deg, #FDFBF7 0%, #F5EDE0 100%);
   box-shadow: inset 0 0 0 1px rgba(176, 135, 82, .22);
   backface-visibility: visible;
   transform-style: preserve-3d;
@@ -1106,32 +1123,28 @@ html.js [data-reveal].is-visible {
 .fold-letter__panel--top {
   top: 0;
   border-top: 1px solid #DECBB2;
-  border-radius: 10px 10px 0 0;
+  border-radius: 8px 8px 0 0;
   transform-origin: 50% 100%;
   z-index: 3;
-  /* Soft crease line at bottom edge */
-  background:
-    linear-gradient(180deg, #FDFBF7 0%, #F6EFE3 88%, #E5D6C0 100%);
+  background: linear-gradient(180deg, #FDFBF7 0%, #F6EFE3 86%, #E3D3BC 100%);
 }
 .fold-letter__panel--mid {
-  top: 54px;
+  top: 52px;
   z-index: 2;
-  background:
-    linear-gradient(180deg, #EBE0CE 0%, #F8F2E8 18%, #F8F2E8 82%, #E8DAC6 100%);
+  background: linear-gradient(180deg, #EBE0CE 0%, #F8F2E8 18%, #F8F2E8 82%, #E8DAC6 100%);
 }
 .fold-letter__panel--bot {
-  top: 108px;
+  top: 104px;
   border-bottom: 1px solid #DECBB2;
-  border-radius: 0 0 10px 10px;
+  border-radius: 0 0 8px 8px;
   transform-origin: 50% 0%;
   z-index: 4;
-  background:
-    linear-gradient(180deg, #E5D6C0 0%, #F6EFE3 14%, #FDFBF7 100%);
+  background: linear-gradient(180deg, #E3D3BC 0%, #F6EFE3 14%, #FDFBF7 100%);
 }
 .fold-letter__line {
   display: block;
-  height: 5px;
-  margin-bottom: 8px;
+  height: 4.5px;
+  margin-bottom: 7px;
   border-radius: 999px;
   background: rgba(107, 29, 39, .18);
 }
@@ -1139,89 +1152,121 @@ html.js [data-reveal].is-visible {
 .fold-letter__line--short { width: 70%; }
 .fold-letter__line--sig { width: 42%; margin-left: auto; background: rgba(107, 29, 39, .32); }
 
-/* Step 1: Crease-fold top & bottom panels inward */
+/* Step 1: Crease-fold top & bottom panels inward onto the middle panel */
 .rsvp-dispatch.is-creased .fold-letter__panel--top {
-  transform: rotateX(-172deg);
-  filter: brightness(.93);
-  box-shadow: 0 -6px 14px rgba(78, 18, 26, .12);
+  transform: rotateX(-175deg);
+  filter: brightness(.94);
+  box-shadow: 0 -4px 10px rgba(78, 18, 26, .1);
 }
 .rsvp-dispatch.is-creased .fold-letter__panel--bot {
-  transform: rotateX(174deg);
-  filter: brightness(.95);
-  box-shadow: 0 6px 14px rgba(78, 18, 26, .14);
-  transition-delay: .18s;
+  transform: rotateX(176deg);
+  filter: brightness(.96);
+  box-shadow: 0 4px 10px rgba(78, 18, 26, .12);
+  transition-delay: .16s;
 }
-/* Step 2: Slide folded letter down onto the envelope (which sits behind the letter) */
+/* Step 2: Slide folded letter down into the envelope pocket (`z-index: 2` between back `1` and pocket `3`) */
 .rsvp-dispatch.is-inserted .fold-letter {
-  transform: translateX(-50%) translateY(42px) scale(.86);
+  transform: translateX(-50%) translateY(62px) scale(.94);
 }
 .rsvp-dispatch.is-sealed .fold-letter {
-  transform: translateX(-50%) translateY(48px) scale(.82);
-  opacity: 0;
+  transform: translateX(-50%) translateY(66px) scale(.92);
 }
 
-/* The receiving envelope sits BEHIND the folding letter (`z-index: 1`) */
+/* Classic baronial envelope sized to fit the 78%-wide folded letter (`86%` wide × `114px` tall) */
 .dispatch-env {
   position: absolute;
   left: 50%;
-  bottom: 4px;
-  width: 88%;
-  height: 124px;
-  transform: translateX(-50%) translateY(18px);
-  opacity: 0;
-  z-index: 1;
-  perspective: 900px;
-  transition: opacity .45s ease .15s, transform .55s var(--ease-out) .15s;
-}
-.rsvp-dispatch.is-creased .dispatch-env,
-.rsvp-dispatch.is-inserted .dispatch-env,
-.rsvp-dispatch.is-sealed .dispatch-env {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
+  bottom: 6px;
+  width: 86%;
+  height: 114px;
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 .dispatch-env__back {
   position: absolute;
   inset: 0;
   border-radius: 10px;
-  border: 1px solid #D5C3AA;
-  background: #EFE6D7 url("assets/envelope-paper.webp?v=9") center / cover;
+  border: 1px solid #D3BFA4;
+  background: linear-gradient(180deg, #E8DEC9 0%, #EFE6D6 45%, #F4ECE0 100%);
   box-shadow: 0 14px 28px rgba(78, 18, 26, .16);
   z-index: 1;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .4s ease .1s, transform .5s var(--ease-out) .1s;
 }
+/* Open top flap silhouette behind the letter before sealing */
+.dispatch-env__back::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 58px;
+  clip-path: polygon(0 100%, 50% 4%, 100% 100%);
+  background: linear-gradient(180deg, #FAF5EC 0%, #EAE0CE 100%);
+  filter: drop-shadow(0 -1px 0 rgba(176, 135, 82, .4));
+  transition: opacity .25s ease;
+}
+.rsvp-dispatch.is-sealed .dispatch-env__back::before {
+  opacity: 0;
+}
+/* Front pocket with crisp diagonal side flaps and bottom V-fold (`z-index: 3`, in front of letter) */
 .dispatch-env__pocket {
   position: absolute;
   inset: 0;
   border-radius: 10px;
+  overflow: hidden;
   z-index: 3;
-  background:
-    linear-gradient(to top right, #F6EFE4 49.5%, rgba(176, 135, 82, .35) 50%, transparent 50.8%) left bottom / 50.2% 72% no-repeat,
-    linear-gradient(to top left, #F6EFE4 49.5%, rgba(176, 135, 82, .35) 50%, transparent 50.8%) right bottom / 50.2% 72% no-repeat,
-    linear-gradient(0deg, #F3EBDD 0%, #F8F3EA 58%, transparent 58.5%);
-  box-shadow: inset 0 0 0 1px rgba(176, 135, 82, .32);
+  opacity: 0;
+  transform: translateY(14px);
+  box-shadow: inset 0 0 0 1px rgba(176, 135, 82, .38);
+  transition: opacity .4s ease .1s, transform .5s var(--ease-out) .1s;
 }
+.dispatch-env__pocket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+  background:
+    linear-gradient(28deg, #F3EBDD 48%, rgba(176, 135, 82, .38) 49%, transparent 50%) left bottom / 51% 78% no-repeat,
+    linear-gradient(-28deg, #F3EBDD 48%, rgba(176, 135, 82, .38) 49%, transparent 50%) right bottom / 51% 78% no-repeat,
+    linear-gradient(180deg, #F8F3EA 0%, #EFE6D7 100%);
+}
+/* Top closing triangular flap (`z-index: 4`) that folds down over the pocket when sealed */
 .dispatch-env__flap {
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
-  height: 68px;
+  height: 64px;
   z-index: 4;
   transform-origin: 50% 0%;
   transform: rotateX(180deg);
+  opacity: 0;
   clip-path: polygon(0 0, 100% 0, 50% 100%);
-  background: linear-gradient(180deg, #FAF6EE 0%, #EDE2D0 100%);
-  filter: drop-shadow(0 4px 8px rgba(78, 18, 26, .14));
-  transition: transform .55s var(--ease-io);
+  background: linear-gradient(180deg, #FBF7F0 0%, #EDE2CF 96%, #C8A26A 100%);
+  filter: drop-shadow(0 4px 8px rgba(78, 18, 26, .16));
+  transition: transform .55s var(--ease-io), opacity .2s ease;
+}
+.rsvp-dispatch.is-creased .dispatch-env__back,
+.rsvp-dispatch.is-creased .dispatch-env__pocket,
+.rsvp-dispatch.is-inserted .dispatch-env__back,
+.rsvp-dispatch.is-inserted .dispatch-env__pocket,
+.rsvp-dispatch.is-sealed .dispatch-env__back,
+.rsvp-dispatch.is-sealed .dispatch-env__pocket {
+  opacity: 1;
+  transform: translateY(0);
 }
 .rsvp-dispatch.is-sealed .dispatch-env__flap {
+  opacity: 1;
   transform: rotateX(0deg);
 }
 .dispatch-env__seal {
   position: absolute;
   left: 50%;
-  top: 64px;
-  width: 54px;
-  height: 54px;
+  top: 62px;
+  width: 52px;
+  height: 52px;
   z-index: 5;
   transform: translate(-50%, -50%) scale(0);
   opacity: 0;
