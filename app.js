@@ -380,7 +380,7 @@
     untie();
   });
 
-  /* ---------- Dusty Gold Particle Overlay (Activates After Opening the Ribbon) ---------- */
+  /* ---------- Fine Non-Circular Gold Dust Particles (Floating + Scroll-Speed Linked) ---------- */
   const dustCanvas = $('#gold-dust');
   let dustRunning = false;
 
@@ -405,69 +405,125 @@
     resizeDust();
     window.addEventListener('resize', resizeDust, { passive: true });
 
+    const shapes = ['flake', 'sliver', 'glint', 'poly'];
+    const makeMote = (isBurst) => {
+      const angle = Math.random() * Math.PI * 2;
+      const spd = isBurst ? (0.4 + Math.random() * 1.4) : 0;
+      return {
+        x: isBurst ? (w * 0.5 + (Math.random() - 0.5) * 32) : (Math.random() * w),
+        y: isBurst ? (h * 0.52 + (Math.random() - 0.5) * 24) : (Math.random() * h),
+        size: 0.75 + Math.random() * 1.35, // Fine micro-dust (0.75px - 2.1px)
+        shape: shapes[Math.floor(Math.random() * shapes.length)],
+        depth: 0.35 + Math.random() * 0.85, // Parallax & scroll-speed multiplier
+        vx: isBurst ? Math.cos(angle) * spd : (Math.random() - 0.5) * 0.16,
+        vy: isBurst ? (Math.sin(angle) * spd - 0.2) : (-0.08 - Math.random() * 0.18),
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.04,
+        tumble: Math.random() * Math.PI * 2,
+        tumbleSpeed: 0.02 + Math.random() * 0.035,
+        alpha: isBurst ? 0.82 : (0.24 + Math.random() * 0.46),
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.016 + Math.random() * 0.024,
+        burst: isBurst
+      };
+    };
+
     const particles = [];
-    // Ambient floating dusty gold motes across the top layer
-    for (let i = 0; i < 32; i++) {
-      particles.push({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: 0.9 + Math.random() * 1.9,
-        vx: (Math.random() - 0.5) * 0.22,
-        vy: -0.14 - Math.random() * 0.28,
-        alpha: 0.18 + Math.random() * 0.48,
-        phase: Math.random() * Math.PI * 2,
-        speed: 0.015 + Math.random() * 0.022,
-        burst: false
-      });
-    }
-    // Gentle ribbon-opening burst of warm gold dust from the knot center
-    for (let i = 0; i < 20; i++) {
-      const angle = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.3;
-      const spd = 0.45 + Math.random() * 1.35;
-      particles.push({
-        x: w * 0.5 + (Math.random() - 0.5) * 36,
-        y: h * 0.52 + (Math.random() - 0.5) * 24,
-        r: 1.1 + Math.random() * 2.1,
-        vx: Math.cos(angle) * spd,
-        vy: Math.sin(angle) * spd - 0.25,
-        alpha: 0.72,
-        phase: Math.random() * Math.PI * 2,
-        speed: 0.025,
-        burst: true
-      });
-    }
+    for (let i = 0; i < 42; i++) particles.push(makeMote(false));
+    for (let i = 0; i < 22; i++) particles.push(makeMote(true));
+
+    let prevScrollY = window.scrollY;
+    let scrollMomentum = 0;
+
+    const drawMoteShape = (p, tw) => {
+      const s = p.size;
+      const flip = Math.max(0.22, Math.abs(Math.cos(p.tumble)));
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.scale(1, flip);
+
+      // Warm metallic gold leaf colors (brighter when flat to light)
+      const glintBoost = flip > 0.82 ? 1.25 : 1.0;
+      const a = Math.min(0.95, tw * glintBoost);
+      ctx.fillStyle = flip > 0.84
+        ? `rgba(255, 246, 214, ${a.toFixed(3)})`
+        : `rgba(208, 166, 94, ${a.toFixed(3)})`;
+
+      ctx.beginPath();
+      if (p.shape === 'flake') {
+        // Irregular 5-corner gold leaf micro-flake
+        ctx.moveTo(-s * 0.9, -s * 0.4);
+        ctx.lineTo(s * 0.3, -s * 1.0);
+        ctx.lineTo(s * 1.05, -s * 0.15);
+        ctx.lineTo(s * 0.45, s * 0.85);
+        ctx.lineTo(-s * 0.75, s * 0.65);
+      } else if (p.shape === 'sliver') {
+        // Fine elongated gold dust shard
+        ctx.moveTo(-s * 1.45, 0);
+        ctx.lineTo(-s * 0.3, -s * 0.42);
+        ctx.lineTo(s * 1.45, 0);
+        ctx.lineTo(s * 0.3, s * 0.42);
+      } else if (p.shape === 'glint') {
+        // Crisp 4-point micro-diamond speck
+        ctx.moveTo(0, -s * 1.35);
+        ctx.lineTo(s * 0.42, -s * 0.42);
+        ctx.lineTo(s * 1.35, 0);
+        ctx.lineTo(s * 0.42, s * 0.42);
+        ctx.lineTo(0, s * 1.35);
+        ctx.lineTo(-s * 0.42, s * 0.42);
+        ctx.lineTo(-s * 1.35, 0);
+        ctx.lineTo(-s * 0.42, -s * 0.42);
+      } else {
+        // Asymmetric 4-sided crystal grain
+        ctx.moveTo(-s * 0.8, -s * 0.6);
+        ctx.lineTo(s * 0.9, -s * 0.5);
+        ctx.lineTo(s * 0.6, s * 0.85);
+        ctx.lineTo(-s * 0.95, s * 0.4);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    };
 
     const renderDust = () => {
+      const curScrollY = window.scrollY;
+      const dyScroll = curScrollY - prevScrollY;
+      prevScrollY = curScrollY;
+
+      // Coupled scroll velocity with smooth air-drag decay
+      scrollMomentum = scrollMomentum * 0.88 + dyScroll * 0.24;
+      // Clamp extreme jump on instant scrollIntoView
+      const clampedMomentum = Math.max(-28, Math.min(28, scrollMomentum));
+
       ctx.clearRect(0, 0, w, h);
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.phase += p.speed;
-        p.x += p.vx + Math.sin(p.phase) * 0.14 + smoothTiltX * 0.25;
-        p.y += p.vy;
+        p.rot += p.rotSpeed + clampedMomentum * 0.004;
+        p.tumble += p.tumbleSpeed + Math.abs(clampedMomentum) * 0.006;
+
+        // Floating drift + scroll-speed coupling + tilt parallax
+        p.x += p.vx + Math.sin(p.phase) * 0.12 + smoothTiltX * 0.22 * p.depth;
+        p.y += p.vy - clampedMomentum * p.depth * 0.52;
 
         if (p.burst) {
-          p.vx *= 0.985;
-          p.vy = p.vy * 0.985 - 0.004;
-          p.alpha -= 0.0045;
+          p.vx *= 0.982;
+          p.vy = p.vy * 0.982 - 0.003;
+          p.alpha -= 0.005;
           if (p.alpha <= 0.02) {
             particles.splice(i, 1);
             continue;
           }
         } else {
-          if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
-          if (p.x < -10) p.x = w + 10;
-          if (p.x > w + 10) p.x = -10;
+          if (p.y < -8) { p.y = ((p.y % h) + h) % h; p.x = Math.random() * w; }
+          else if (p.y > h + 8) { p.y = p.y % h; p.x = Math.random() * w; }
+          if (p.x < -8) p.x = w + 8;
+          else if (p.x > w + 8) p.x = -8;
         }
 
         const twinkle = p.burst ? p.alpha : p.alpha * (0.55 + 0.45 * Math.sin(p.phase));
-        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.2);
-        grad.addColorStop(0, `rgba(255, 248, 224, ${Math.min(1, twinkle * 1.15).toFixed(3)})`);
-        grad.addColorStop(0.4, `rgba(218, 178, 108, ${twinkle.toFixed(3)})`);
-        grad.addColorStop(1, 'rgba(184, 138, 68, 0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * 3.2, 0, Math.PI * 2);
-        ctx.fill();
+        drawMoteShape(p, twinkle);
       }
       requestAnimationFrame(renderDust);
     };
@@ -866,7 +922,7 @@
     }
     rsvpPaper.classList.remove('is-folding');
     form.hidden = false; status.textContent = '';
-    form.elements.kehadiran[0].focus();
+    form.elements.nama.focus();
   });
   try {
     if (localStorage.getItem('rsvp-ain-syamim') || localStorage.getItem('rsvp-syamim-ain')) {
