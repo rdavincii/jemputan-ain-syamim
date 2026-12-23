@@ -205,13 +205,13 @@
       playTone(880.00, 0.0, 0.65, 0.045, 'sine');  // A5
       playTone(1174.66, 0.11, 0.95, 0.042, 'sine'); // D6
     } else if (type === 'rsvp') {
-      // Tri-fold paper crease rustles + envelope tuck + wax-seal stamp chime
-      playNoiseSwish(0.05, 0.22, 980, 2.4, 0.048, 720);
-      playNoiseSwish(0.28, 0.22, 1080, 2.4, 0.045, 760);
-      playNoiseSwish(0.75, 0.35, 680, 1.9, 0.042, 1120);
-      playTone(587.33, 1.32, 0.75, 0.035, 'sine'); // D5
-      playTone(739.99, 1.42, 0.85, 0.038, 'sine'); // F#5
-      playTone(880.00, 1.52, 1.15, 0.042, 'sine'); // A5
+      // Steady tri-fold paper crease rustles + envelope insertion + wax-seal stamp chime
+      playNoiseSwish(0.08, 0.28, 960, 2.2, 0.048, 700);
+      playNoiseSwish(0.50, 0.28, 1060, 2.2, 0.045, 740);
+      playNoiseSwish(1.42, 0.48, 660, 1.8, 0.044, 1100);
+      playTone(587.33, 2.95, 0.75, 0.035, 'sine'); // D5
+      playTone(739.99, 3.07, 0.85, 0.038, 'sine'); // F#5
+      playTone(880.00, 3.19, 1.15, 0.042, 'sine'); // A5
     }
   }
 
@@ -247,15 +247,18 @@
 
   /* ---------- Links: Apple Maps (left), Google Maps (center), Waze (right), Calendar ---------- */
   const q = encodeURIComponent(C.coordinates || C.address);
+  const titleEnc = encodeURIComponent(C.title);
   const amapsBtn = $('#amaps-btn');
   if (amapsBtn) {
     amapsBtn.href = C.coordinates
-      ? `https://maps.apple.com/?ll=${encodeURIComponent(C.coordinates)}&q=${encodeURIComponent(C.title)}`
+      ? `https://maps.apple.com/?ll=${encodeURIComponent(C.coordinates)}&q=${titleEnc}`
       : `https://maps.apple.com/?q=${q}`;
   }
-  $('#gmaps-btn').href = `https://www.google.com/maps/search/?api=1&query=${q}`;
+  $('#gmaps-btn').href = C.coordinates
+    ? `https://maps.google.com/maps?ll=${encodeURIComponent(C.coordinates)}&q=${encodeURIComponent(`${C.coordinates} (${C.title})`)}`
+    : `https://www.google.com/maps/search/?api=1&query=${q}`;
   $('#waze-btn').href = C.coordinates
-    ? `https://waze.com/ul?ll=${encodeURIComponent(C.coordinates)}&navigate=yes`
+    ? `https://waze.com/ul?ll=${encodeURIComponent(C.coordinates)}&q=${titleEnc}&navigate=yes`
     : `https://waze.com/ul?q=${q}&navigate=yes`;
   const mf = $('#map-frame');
   if (mf) mf.src = `https://maps.google.com/maps?q=${q}&z=15&output=embed`;
@@ -429,8 +432,8 @@
     };
 
     const particles = [];
-    for (let i = 0; i < 42; i++) particles.push(makeMote(false));
-    for (let i = 0; i < 22; i++) particles.push(makeMote(true));
+    for (let i = 0; i < 96; i++) particles.push(makeMote(false));
+    for (let i = 0; i < 38; i++) particles.push(makeMote(true));
 
     let prevScrollY = window.scrollY;
     let scrollMomentum = 0;
@@ -822,7 +825,13 @@
     if (e.target.name === 'kehadiran') bilField.hidden = e.target.value !== 'Hadir';
     const f = e.target.closest('.field'); if (f) f.classList.remove('has-error');
   });
-  form.addEventListener('input', (e) => { const f = e.target.closest('.field'); if (f) f.classList.remove('has-error'); });
+  form.addEventListener('input', (e) => {
+    const f = e.target.closest('.field');
+    if (f) f.classList.remove('has-error');
+    if (e.target.matches('input:not([type=radio]), textarea')) {
+      e.target.classList.toggle('is-filled', e.target.value.trim().length > 0);
+    }
+  });
 
   function validate(data) {
     const errs = [];
@@ -858,27 +867,27 @@
     setTimeout(() => {
       form.hidden = true;
       rsvpDispatch.hidden = false;
-      // Step 1: Crease-fold the letter panels inward & bring up envelope
+      // Step 1: Steadily crease-fold top panel, then bottom panel onto middle panel
       requestAnimationFrame(() => {
         rsvpDispatch.classList.add('is-creased');
       });
-      // Step 2: Slide folded letter into the envelope pocket
+      // Step 2: Slide folded letter steadily down INSIDE the envelope pocket (behind .dispatch-env__pocket)
       setTimeout(() => {
         rsvpDispatch.classList.add('is-inserted');
-      }, 720);
+      }, 1450);
       // Step 3: Fold envelope top flap down & stamp with AS wax seal
       setTimeout(() => {
         rsvpDispatch.classList.add('is-sealed');
-      }, 1300);
-      // Step 4: Transition to thank-you message
+      }, 2600);
+      // Step 4: Transition to thank-you message after admiring the sealed envelope
       setTimeout(() => {
         rsvpDispatch.hidden = true;
         rsvpDispatch.classList.remove('is-creased', 'is-inserted', 'is-sealed');
         rsvpPaper.classList.remove('is-folding');
         thanks.hidden = false;
         thanks.focus();
-      }, 2550);
-    }, 450);
+      }, 4200);
+    }, 480);
   }
 
   form.addEventListener('submit', async (e) => {
@@ -915,7 +924,9 @@
   });
 
   $('#rsvp-again').addEventListener('click', () => {
-    form.reset(); clampBil(); bilField.hidden = true; thanks.hidden = true;
+    form.reset();
+    $$('.is-filled', form).forEach((el) => el.classList.remove('is-filled'));
+    clampBil(); bilField.hidden = true; thanks.hidden = true;
     if (rsvpDispatch) {
       rsvpDispatch.hidden = true;
       rsvpDispatch.classList.remove('is-creased', 'is-inserted', 'is-sealed');
