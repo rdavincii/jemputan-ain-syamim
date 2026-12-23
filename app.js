@@ -408,7 +408,7 @@
     resizeDust();
     window.addEventListener('resize', resizeDust, { passive: true });
 
-    const shapes = ['flake', 'sliver', 'glint', 'poly'];
+    const shapes = ['flake', 'sliver', 'poly'];
     const goldTones = [
       [184, 128, 38],  // Rich antique gold
       [204, 148, 48],  // Warm burnished gold
@@ -424,7 +424,7 @@
       return {
         x: isBurst ? (w * 0.5 + (Math.random() - 0.5) * 48) : (Math.random() * w),
         y: isBurst ? (h * 0.52 + (Math.random() - 0.5) * 36) : (Math.random() * h),
-        size: 1.25 + Math.random() * 1.65, // Clearly visible fine gold dust (1.25px - 2.9px)
+        size: 1.2 + Math.random() * 1.45, // Organic gold dust (no star shapes)
         shape: shapes[Math.floor(Math.random() * shapes.length)],
         tone,
         depth: 0.35 + Math.random() * 0.9, // Parallax & scroll-speed multiplier
@@ -443,9 +443,9 @@
     };
 
     const particles = [];
-    // Lush, clearly visible gold dust field (460 ambient motes + 95 ribbon-untie burst motes)
-    for (let i = 0; i < 460; i++) particles.push(makeMote('ambient'));
-    for (let i = 0; i < 95; i++) particles.push(makeMote('burst'));
+    // Halved dust particle count (230 ambient motes + 46 ribbon-untie burst motes, zero star particles)
+    for (let i = 0; i < 230; i++) particles.push(makeMote('ambient'));
+    for (let i = 0; i < 46; i++) particles.push(makeMote('burst'));
 
     let prevScrollY = window.scrollY;
     let scrollMomentum = 0;
@@ -476,20 +476,10 @@
         ctx.lineTo(-s * 0.75, s * 0.65);
       } else if (p.shape === 'sliver') {
         // Fine elongated gold dust shard
-        ctx.moveTo(-s * 1.45, 0);
-        ctx.lineTo(-s * 0.3, -s * 0.46);
-        ctx.lineTo(s * 1.45, 0);
-        ctx.lineTo(s * 0.3, s * 0.46);
-      } else if (p.shape === 'glint') {
-        // Crisp 4-point micro-diamond speck
-        ctx.moveTo(0, -s * 1.38);
-        ctx.lineTo(s * 0.45, -s * 0.45);
-        ctx.lineTo(s * 1.38, 0);
-        ctx.lineTo(s * 0.45, s * 0.45);
-        ctx.lineTo(0, s * 1.38);
-        ctx.lineTo(-s * 0.45, s * 0.45);
-        ctx.lineTo(-s * 1.38, 0);
-        ctx.lineTo(-s * 0.45, -s * 0.45);
+        ctx.moveTo(-s * 1.35, 0);
+        ctx.lineTo(-s * 0.3, -s * 0.48);
+        ctx.lineTo(s * 1.35, 0);
+        ctx.lineTo(s * 0.3, s * 0.48);
       } else {
         // Asymmetric 4-sided crystal grain
         ctx.moveTo(-s * 0.8, -s * 0.6);
@@ -511,10 +501,10 @@
       scrollMomentum = scrollMomentum * 0.88 + dyScroll * 0.25;
       const clampedMomentum = Math.max(-26, Math.min(26, scrollMomentum));
 
-      // While guest is scrolling, stir up additional gold dust motes distributed across the viewport
-      if (Math.abs(dyScroll) > 1.0 && particles.length < 580) {
-        const spawnCount = Math.min(8, Math.ceil(Math.abs(dyScroll) * 0.2));
-        for (let s = 0; s < spawnCount && particles.length < 580; s++) {
+      // While guest is scrolling, stir up additional gold dust motes (halved cap: 290 max)
+      if (Math.abs(dyScroll) > 1.2 && particles.length < 290) {
+        const spawnCount = Math.min(4, Math.ceil(Math.abs(dyScroll) * 0.1));
+        for (let s = 0; s < spawnCount && particles.length < 290; s++) {
           const m = makeMote('scroll');
           if (Math.random() < 0.55) {
             m.y = dyScroll > 0
