@@ -206,12 +206,12 @@
       playTone(1174.66, 0.11, 0.95, 0.042, 'sine'); // D6
     } else if (type === 'rsvp') {
       // Sequential tri-fold paper crease rustles (top fold, then bottom fold) + envelope insertion + wax-seal stamp chime
-      playNoiseSwish(0.65, 0.28, 960, 2.2, 0.048, 700);
-      playNoiseSwish(1.42, 0.28, 1060, 2.2, 0.045, 740);
-      playNoiseSwish(2.25, 0.48, 660, 1.8, 0.044, 1100);
-      playTone(587.33, 3.85, 0.75, 0.035, 'sine'); // D5
-      playTone(739.99, 3.97, 0.85, 0.038, 'sine'); // F#5
-      playTone(880.00, 4.09, 1.15, 0.042, 'sine'); // A5
+      playNoiseSwish(0.28, 0.28, 960, 2.2, 0.048, 700);
+      playNoiseSwish(1.06, 0.28, 1060, 2.2, 0.045, 740);
+      playNoiseSwish(1.92, 0.48, 660, 1.8, 0.044, 1100);
+      playTone(587.33, 3.55, 0.75, 0.035, 'sine'); // D5
+      playTone(739.99, 3.67, 0.85, 0.038, 'sine'); // F#5
+      playTone(880.00, 3.79, 1.15, 0.042, 'sine'); // A5
     }
   }
 
@@ -409,31 +409,35 @@
     window.addEventListener('resize', resizeDust, { passive: true });
 
     const shapes = ['flake', 'sliver', 'glint', 'poly'];
-    const makeMote = (isBurst) => {
+    const makeMote = (mode) => {
+      const isBurst = mode === 'burst';
+      const isScroll = mode === 'scroll';
       const angle = Math.random() * Math.PI * 2;
       const spd = isBurst ? (0.4 + Math.random() * 1.4) : 0;
       return {
-        x: isBurst ? (w * 0.5 + (Math.random() - 0.5) * 32) : (Math.random() * w),
-        y: isBurst ? (h * 0.52 + (Math.random() - 0.5) * 24) : (Math.random() * h),
-        size: 0.75 + Math.random() * 1.35, // Fine micro-dust (0.75px - 2.1px)
+        x: isBurst ? (w * 0.5 + (Math.random() - 0.5) * 44) : (Math.random() * w),
+        y: isBurst ? (h * 0.52 + (Math.random() - 0.5) * 32) : (Math.random() * h),
+        size: 0.78 + Math.random() * 1.42, // Fine micro-dust (0.78px - 2.2px)
         shape: shapes[Math.floor(Math.random() * shapes.length)],
-        depth: 0.35 + Math.random() * 0.85, // Parallax & scroll-speed multiplier
-        vx: isBurst ? Math.cos(angle) * spd : (Math.random() - 0.5) * 0.16,
-        vy: isBurst ? (Math.sin(angle) * spd - 0.2) : (-0.08 - Math.random() * 0.18),
+        depth: 0.32 + Math.random() * 0.88, // Parallax & scroll-speed multiplier
+        vx: isBurst ? Math.cos(angle) * spd : (Math.random() - 0.5) * 0.2,
+        vy: isBurst ? (Math.sin(angle) * spd - 0.2) : (-0.07 - Math.random() * 0.19),
         rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.04,
+        rotSpeed: (Math.random() - 0.5) * 0.042,
         tumble: Math.random() * Math.PI * 2,
-        tumbleSpeed: 0.02 + Math.random() * 0.035,
-        alpha: isBurst ? 0.82 : (0.24 + Math.random() * 0.46),
+        tumbleSpeed: 0.02 + Math.random() * 0.036,
+        alpha: isBurst ? 0.85 : (isScroll ? (0.42 + Math.random() * 0.45) : (0.28 + Math.random() * 0.48)),
         phase: Math.random() * Math.PI * 2,
-        speed: 0.016 + Math.random() * 0.024,
-        burst: isBurst
+        speed: 0.016 + Math.random() * 0.026,
+        burst: isBurst,
+        scrollExtra: isScroll
       };
     };
 
     const particles = [];
-    for (let i = 0; i < 165; i++) particles.push(makeMote(false));
-    for (let i = 0; i < 58; i++) particles.push(makeMote(true));
+    // Dense ambient dust field (320 motes) + 75 ribbon-untie burst motes so the viewport is lushly filled
+    for (let i = 0; i < 320; i++) particles.push(makeMote('ambient'));
+    for (let i = 0; i < 75; i++) particles.push(makeMote('burst'));
 
     let prevScrollY = window.scrollY;
     let scrollMomentum = 0;
@@ -495,9 +499,26 @@
       prevScrollY = curScrollY;
 
       // Coupled scroll velocity with smooth air-drag decay
-      scrollMomentum = scrollMomentum * 0.88 + dyScroll * 0.24;
-      // Clamp extreme jump on instant scrollIntoView
-      const clampedMomentum = Math.max(-28, Math.min(28, scrollMomentum));
+      scrollMomentum = scrollMomentum * 0.88 + dyScroll * 0.25;
+      const clampedMomentum = Math.max(-26, Math.min(26, scrollMomentum));
+
+      // While guest is scrolling, stir up additional gold dust motes distributed across the viewport
+      // so the entire screen stays densely and evenly filled with shimmering dust
+      if (Math.abs(dyScroll) > 1.2 && particles.length < 440) {
+        const spawnCount = Math.min(6, Math.ceil(Math.abs(dyScroll) * 0.15));
+        for (let s = 0; s < spawnCount && particles.length < 440; s++) {
+          const m = makeMote('scroll');
+          // Distribute across incoming edge and mid-screen so there is never an empty band
+          if (Math.random() < 0.55) {
+            m.y = dyScroll > 0
+              ? (h * (0.65 + Math.random() * 0.38))
+              : (h * (Math.random() * 0.35));
+          } else {
+            m.y = Math.random() * h;
+          }
+          particles.push(m);
+        }
+      }
 
       ctx.clearRect(0, 0, w, h);
       for (let i = particles.length - 1; i >= 0; i--) {
@@ -507,8 +528,8 @@
         p.tumble += p.tumbleSpeed + Math.abs(clampedMomentum) * 0.006;
 
         // Floating drift + scroll-speed coupling + tilt parallax
-        p.x += p.vx + Math.sin(p.phase) * 0.12 + smoothTiltX * 0.22 * p.depth;
-        p.y += p.vy - clampedMomentum * p.depth * 0.52;
+        p.x += p.vx + Math.sin(p.phase) * 0.14 + smoothTiltX * 0.22 * p.depth;
+        p.y += p.vy - clampedMomentum * p.depth * 0.48;
 
         if (p.burst) {
           p.vx *= 0.982;
@@ -519,13 +540,26 @@
             continue;
           }
         } else {
-          if (p.y < -8) { p.y = ((p.y % h) + h) % h; p.x = Math.random() * w; }
-          else if (p.y > h + 8) { p.y = p.y % h; p.x = Math.random() * w; }
-          if (p.x < -8) p.x = w + 8;
-          else if (p.x > w + 8) p.x = -8;
+          if (p.scrollExtra && Math.abs(clampedMomentum) < 0.4) {
+            p.alpha -= 0.003;
+            if (p.alpha <= 0.02) {
+              particles.splice(i, 1);
+              continue;
+            }
+          }
+          // Seamless wrap with randomized depth-staggered entry so scrolling never leaves a gap
+          if (p.y < -12) {
+            p.y = h + Math.random() * 24;
+            p.x = Math.random() * w;
+          } else if (p.y > h + 12) {
+            p.y = -Math.random() * 24;
+            p.x = Math.random() * w;
+          }
+          if (p.x < -10) p.x = w + 10;
+          else if (p.x > w + 10) p.x = -10;
         }
 
-        const twinkle = p.burst ? p.alpha : p.alpha * (0.55 + 0.45 * Math.sin(p.phase));
+        const twinkle = p.burst ? p.alpha : p.alpha * (0.58 + 0.42 * Math.sin(p.phase));
         drawMoteShape(p, twinkle);
       }
       requestAnimationFrame(renderDust);
@@ -853,16 +887,16 @@
 
   function populateLetterSlicesFromForm(srcW, srcH) {
     if (!foldLetter) return;
-    const panelH = 68; // .fold-letter__panel height (3 * 68 = 204px)
-    const targetW = foldLetter.getBoundingClientRect().width || (srcW * 0.76);
-    const scaleX = targetW / srcW;
-    const scaleY = (panelH * 3) / srcH;
+    const panelH = Math.round(srcH / 3);
+    const letterH = panelH * 3;
+    foldLetter.style.setProperty('--panel-h', `${panelH}px`);
+    foldLetter.style.setProperty('--letter-h', `${letterH}px`);
 
     $$('.fold-letter__slice', foldLetter).forEach((sliceEl, idx) => {
       sliceEl.innerHTML = '';
       const clone = form.cloneNode(true);
       clone.removeAttribute('id');
-      // Copy live input/textarea/radio states into the cloned letter slice
+      // Copy live input/textarea/radio states into the cloned letter slice at 1:1 full size
       const origInputs = $$('input, textarea', form);
       const cloneInputs = $$('input, textarea', clone);
       origInputs.forEach((inp, i) => {
@@ -879,7 +913,7 @@
       clone.style.height = `${srcH}px`;
       sliceEl.style.width = `${srcW}px`;
       sliceEl.style.height = `${srcH}px`;
-      sliceEl.style.transform = `translateY(${-idx * panelH}px) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+      sliceEl.style.transform = `translateY(${-idx * panelH}px)`;
       sliceEl.appendChild(clone);
     });
   }
@@ -908,58 +942,51 @@
     }
 
     // Lock the height of #rsvp-letter-area so the document height NEVER changes by even 1px
+    const areaH = rsvpLetterArea ? rsvpLetterArea.offsetHeight : 420;
     if (rsvpLetterArea) {
-      rsvpLetterArea.style.minHeight = `${rsvpLetterArea.offsetHeight}px`;
+      rsvpLetterArea.style.minHeight = `${areaH}px`;
     }
 
-    // Measure live #rsvp-paper and prepare the in-place overlay #rsvp-dispatch
+    // Measure live #rsvp-paper at full 1:1 size (NO shrinking before folding)
     const srcRect = rsvpPaper.getBoundingClientRect();
     const srcW = srcRect.width || 300;
-    const srcH = srcRect.height || 300;
+    const srcH = srcRect.height || 360;
+    const panelH = Math.round(srcH / 3);
     rsvpDispatch.hidden = false;
     populateLetterSlicesFromForm(srcW, srcH);
 
-    // Compute exact shrink scale & vertical alignment from #rsvp-paper to #fold-letter
-    const flRect = foldLetter.getBoundingClientRect();
-    const morphSx = ((flRect.width || srcW * 0.76) / srcW).toFixed(4);
-    const morphSy = ((flRect.height || 204) / srcH).toFixed(4);
-    const srcCenterY = srcRect.top + srcRect.height * 0.5;
-    const flCenterY = flRect.top + flRect.height * 0.5;
-    const morphDy = (flCenterY - srcCenterY).toFixed(1);
-    rsvpPaper.style.setProperty('--morph-sx', morphSx);
-    rsvpPaper.style.setProperty('--morph-sy', morphSy);
-    rsvpPaper.style.setProperty('--morph-dy', `${morphDy}px`);
+    // Compute the smaller scale & downward translation used ONLY when transitioning into the envelope (.is-inserted)
+    const insertScale = Math.min(0.78, 94 / panelH);
+    const targetEnvCenterY = areaH - 74; // Inside the 164px-tall envelope pocket at bottom: 6px
+    const insertDy = Math.round(targetEnvCenterY - srcH * 0.5);
+    foldLetter.style.setProperty('--insert-scale', insertScale.toFixed(4));
+    foldLetter.style.setProperty('--insert-dy', `${insertDy}px`);
 
-    // Step 1 (0ms -> 620ms): Shrink #rsvp-paper into the compact 3-panel letter sheet
-    rsvpPaper.classList.add('is-morphing-to-letter');
+    // Step 1 (0ms -> 220ms): Seamless 1:1 handoff from #rsvp-paper to #fold-letter (zero shrinking)
+    rsvpDispatch.classList.add('is-ready');
+    rsvpPaper.classList.add('is-fading-out');
     if (submitRow) submitRow.classList.add('is-hiding');
 
-    // Crossfade #rsvp-dispatch in at 440ms as #rsvp-paper finishes shrinking
-    setTimeout(() => {
-      rsvpDispatch.classList.add('is-ready');
-      rsvpPaper.classList.add('is-fading-out');
-    }, 440);
-
-    // Step 2 (650ms): Fold top 1/3 to middle (0.78s), then bottom 1/3 to middle (+0.76s delay -> finishes at 2200ms)
+    // Step 2 (260ms): Fold in three at full size — top 1/3 to middle (0.82s), then bottom 1/3 to middle (+0.78s -> finishes at 1860ms)
     setTimeout(() => {
       rsvpDispatch.classList.add('is-creased');
-    }, 650);
+    }, 260);
 
-    // Step 3 (2250ms): Gently slide the neat folded letter packet deep INSIDE the plain envelope pocket
+    // Step 3 (1900ms): Scale smaller to fit the envelope & slide gently inside the envelope pocket
     setTimeout(() => {
       rsvpDispatch.classList.add('is-inserted');
-    }, 2250);
+    }, 1900);
 
-    // Step 4 (3400ms): Gently fold envelope top flap down & stamp with AS wax seal
+    // Step 4 (3100ms): Gently fold envelope top flap down & stamp with AS wax seal
     setTimeout(() => {
       rsvpDispatch.classList.add('is-sealed');
-    }, 3400);
+    }, 3100);
 
-    // Step 5 (5200ms): Transition smoothly to thank-you message without scrolling the page
+    // Step 5 (4900ms): Transition smoothly to thank-you message without scrolling the page
     setTimeout(() => {
       rsvpDispatch.classList.remove('is-ready', 'is-creased', 'is-inserted', 'is-sealed');
       rsvpDispatch.hidden = true;
-      rsvpPaper.classList.remove('is-morphing-to-letter', 'is-fading-out');
+      rsvpPaper.classList.remove('is-fading-out');
       if (submitRow) {
         submitRow.classList.remove('is-hiding');
         submitRow.hidden = true;
@@ -968,7 +995,7 @@
       thanks.hidden = false;
       if (rsvpLetterArea) rsvpLetterArea.style.minHeight = '';
       thanks.focus({ preventScroll: true });
-    }, 5200);
+    }, 4900);
   }
 
   form.addEventListener('submit', async (e) => {
