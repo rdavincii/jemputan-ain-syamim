@@ -205,13 +205,13 @@
       playTone(880.00, 0.0, 0.65, 0.045, 'sine');  // A5
       playTone(1174.66, 0.11, 0.95, 0.042, 'sine'); // D6
     } else if (type === 'rsvp') {
-      // Sequential tri-fold paper crease rustles (top fold, then bottom fold) + envelope insertion + wax-seal stamp chime
+      // Sequential tri-fold paper crease rustles (top fold, then bottom fold) + float & envelope insertion + wax-seal stamp chime
       playNoiseSwish(0.28, 0.28, 960, 2.2, 0.048, 700);
       playNoiseSwish(1.06, 0.28, 1060, 2.2, 0.045, 740);
-      playNoiseSwish(1.92, 0.48, 660, 1.8, 0.044, 1100);
-      playTone(587.33, 3.55, 0.75, 0.035, 'sine'); // D5
-      playTone(739.99, 3.67, 0.85, 0.038, 'sine'); // F#5
-      playTone(880.00, 3.79, 1.15, 0.042, 'sine'); // A5
+      playNoiseSwish(2.45, 0.52, 660, 1.8, 0.046, 1100);
+      playTone(587.33, 3.95, 0.75, 0.035, 'sine'); // D5
+      playTone(739.99, 4.07, 0.85, 0.038, 'sine'); // F#5
+      playTone(880.00, 4.19, 1.15, 0.042, 'sine'); // A5
     }
   }
 
@@ -409,53 +409,62 @@
     window.addEventListener('resize', resizeDust, { passive: true });
 
     const shapes = ['flake', 'sliver', 'glint', 'poly'];
+    const goldTones = [
+      [184, 128, 38],  // Rich antique gold
+      [204, 148, 48],  // Warm burnished gold
+      [162, 108, 28],  // Deep bronze gold (high contrast on ivory paper)
+      [218, 165, 58]   // Champagne metallic gold
+    ];
     const makeMote = (mode) => {
       const isBurst = mode === 'burst';
       const isScroll = mode === 'scroll';
       const angle = Math.random() * Math.PI * 2;
-      const spd = isBurst ? (0.4 + Math.random() * 1.4) : 0;
+      const spd = isBurst ? (0.45 + Math.random() * 1.5) : 0;
+      const tone = goldTones[Math.floor(Math.random() * goldTones.length)];
       return {
-        x: isBurst ? (w * 0.5 + (Math.random() - 0.5) * 44) : (Math.random() * w),
-        y: isBurst ? (h * 0.52 + (Math.random() - 0.5) * 32) : (Math.random() * h),
-        size: 0.78 + Math.random() * 1.42, // Fine micro-dust (0.78px - 2.2px)
+        x: isBurst ? (w * 0.5 + (Math.random() - 0.5) * 48) : (Math.random() * w),
+        y: isBurst ? (h * 0.52 + (Math.random() - 0.5) * 36) : (Math.random() * h),
+        size: 1.25 + Math.random() * 1.65, // Clearly visible fine gold dust (1.25px - 2.9px)
         shape: shapes[Math.floor(Math.random() * shapes.length)],
-        depth: 0.32 + Math.random() * 0.88, // Parallax & scroll-speed multiplier
-        vx: isBurst ? Math.cos(angle) * spd : (Math.random() - 0.5) * 0.2,
-        vy: isBurst ? (Math.sin(angle) * spd - 0.2) : (-0.07 - Math.random() * 0.19),
+        tone,
+        depth: 0.35 + Math.random() * 0.9, // Parallax & scroll-speed multiplier
+        vx: isBurst ? Math.cos(angle) * spd : (Math.random() - 0.5) * 0.22,
+        vy: isBurst ? (Math.sin(angle) * spd - 0.22) : (-0.08 - Math.random() * 0.2),
         rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.042,
+        rotSpeed: (Math.random() - 0.5) * 0.045,
         tumble: Math.random() * Math.PI * 2,
-        tumbleSpeed: 0.02 + Math.random() * 0.036,
-        alpha: isBurst ? 0.85 : (isScroll ? (0.42 + Math.random() * 0.45) : (0.28 + Math.random() * 0.48)),
+        tumbleSpeed: 0.022 + Math.random() * 0.038,
+        alpha: isBurst ? 0.95 : (isScroll ? (0.62 + Math.random() * 0.34) : (0.52 + Math.random() * 0.42)),
         phase: Math.random() * Math.PI * 2,
-        speed: 0.016 + Math.random() * 0.026,
+        speed: 0.018 + Math.random() * 0.028,
         burst: isBurst,
         scrollExtra: isScroll
       };
     };
 
     const particles = [];
-    // Dense ambient dust field (320 motes) + 75 ribbon-untie burst motes so the viewport is lushly filled
-    for (let i = 0; i < 320; i++) particles.push(makeMote('ambient'));
-    for (let i = 0; i < 75; i++) particles.push(makeMote('burst'));
+    // Lush, clearly visible gold dust field (460 ambient motes + 95 ribbon-untie burst motes)
+    for (let i = 0; i < 460; i++) particles.push(makeMote('ambient'));
+    for (let i = 0; i < 95; i++) particles.push(makeMote('burst'));
 
     let prevScrollY = window.scrollY;
     let scrollMomentum = 0;
 
     const drawMoteShape = (p, tw) => {
       const s = p.size;
-      const flip = Math.max(0.22, Math.abs(Math.cos(p.tumble)));
+      const flip = Math.max(0.38, Math.abs(Math.cos(p.tumble)));
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
       ctx.scale(1, flip);
 
-      // Warm metallic gold leaf colors (brighter when flat to light)
-      const glintBoost = flip > 0.82 ? 1.25 : 1.0;
-      const a = Math.min(0.95, tw * glintBoost);
-      ctx.fillStyle = flip > 0.84
-        ? `rgba(255, 246, 214, ${a.toFixed(3)})`
-        : `rgba(208, 166, 94, ${a.toFixed(3)})`;
+      // Rich high-contrast metallic gold against warm ivory #F7F3EC paper
+      const glintBoost = flip > 0.8 ? 1.22 : 1.0;
+      const a = Math.min(0.98, tw * glintBoost);
+      const [r, g, b] = p.tone;
+      ctx.fillStyle = flip > 0.82
+        ? `rgba(232, 178, 62, ${a.toFixed(3)})`
+        : `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
 
       ctx.beginPath();
       if (p.shape === 'flake') {
@@ -468,19 +477,19 @@
       } else if (p.shape === 'sliver') {
         // Fine elongated gold dust shard
         ctx.moveTo(-s * 1.45, 0);
-        ctx.lineTo(-s * 0.3, -s * 0.42);
+        ctx.lineTo(-s * 0.3, -s * 0.46);
         ctx.lineTo(s * 1.45, 0);
-        ctx.lineTo(s * 0.3, s * 0.42);
+        ctx.lineTo(s * 0.3, s * 0.46);
       } else if (p.shape === 'glint') {
         // Crisp 4-point micro-diamond speck
-        ctx.moveTo(0, -s * 1.35);
-        ctx.lineTo(s * 0.42, -s * 0.42);
-        ctx.lineTo(s * 1.35, 0);
-        ctx.lineTo(s * 0.42, s * 0.42);
-        ctx.lineTo(0, s * 1.35);
-        ctx.lineTo(-s * 0.42, s * 0.42);
-        ctx.lineTo(-s * 1.35, 0);
-        ctx.lineTo(-s * 0.42, -s * 0.42);
+        ctx.moveTo(0, -s * 1.38);
+        ctx.lineTo(s * 0.45, -s * 0.45);
+        ctx.lineTo(s * 1.38, 0);
+        ctx.lineTo(s * 0.45, s * 0.45);
+        ctx.lineTo(0, s * 1.38);
+        ctx.lineTo(-s * 0.45, s * 0.45);
+        ctx.lineTo(-s * 1.38, 0);
+        ctx.lineTo(-s * 0.45, -s * 0.45);
       } else {
         // Asymmetric 4-sided crystal grain
         ctx.moveTo(-s * 0.8, -s * 0.6);
@@ -503,12 +512,10 @@
       const clampedMomentum = Math.max(-26, Math.min(26, scrollMomentum));
 
       // While guest is scrolling, stir up additional gold dust motes distributed across the viewport
-      // so the entire screen stays densely and evenly filled with shimmering dust
-      if (Math.abs(dyScroll) > 1.2 && particles.length < 440) {
-        const spawnCount = Math.min(6, Math.ceil(Math.abs(dyScroll) * 0.15));
-        for (let s = 0; s < spawnCount && particles.length < 440; s++) {
+      if (Math.abs(dyScroll) > 1.0 && particles.length < 580) {
+        const spawnCount = Math.min(8, Math.ceil(Math.abs(dyScroll) * 0.2));
+        for (let s = 0; s < spawnCount && particles.length < 580; s++) {
           const m = makeMote('scroll');
-          // Distribute across incoming edge and mid-screen so there is never an empty band
           if (Math.random() < 0.55) {
             m.y = dyScroll > 0
               ? (h * (0.65 + Math.random() * 0.38))
@@ -559,7 +566,7 @@
           else if (p.x > w + 10) p.x = -10;
         }
 
-        const twinkle = p.burst ? p.alpha : p.alpha * (0.58 + 0.42 * Math.sin(p.phase));
+        const twinkle = p.burst ? p.alpha : p.alpha * (0.68 + 0.32 * Math.sin(p.phase));
         drawMoteShape(p, twinkle);
       }
       requestAnimationFrame(renderDust);
@@ -955,14 +962,29 @@
     rsvpDispatch.hidden = false;
     populateLetterSlicesFromForm(srcW, srcH);
 
-    // Compute the smaller scale & downward translation used ONLY when transitioning into the envelope (.is-inserted)
-    const insertScale = Math.min(0.78, 94 / panelH);
-    const targetEnvCenterY = areaH - 74; // Inside the 164px-tall envelope pocket at bottom: 6px
-    const insertDy = Math.round(targetEnvCenterY - srcH * 0.5);
+    // Position the envelope in the MIDDLE of #rsvp-letter-area, then compute:
+    // 1) --float-dy: folded letter floats gently upward above the open envelope mouth
+    // 2) --insert-dy: folded letter glides down and fills neatly inside the centered envelope pocket
+    const insertScale = 0.84; // Slightly smaller width (84%) to fit snugly inside the 92%-wide envelope
+    const foldedPacketH = Math.round(panelH * insertScale);
+    const envH = Math.max(168, foldedPacketH + 54);
+    const envBottom = Math.max(24, Math.round((areaH - envH) * 0.38));
+    const envTop = areaH - envBottom - envH;
+    const dispatchEnv = $('.dispatch-env', rsvpDispatch);
+    if (dispatchEnv) {
+      dispatchEnv.style.setProperty('--env-bottom', `${envBottom}px`);
+      dispatchEnv.style.setProperty('--env-h', `${envH}px`);
+    }
+    const letterStartCenterY = srcH * 0.5;
+    const floatCenterY = envTop - Math.round(foldedPacketH * 0.14); // Floats poised at the open mouth of the centered envelope
+    const targetEnvCenterY = envTop + envH - Math.round(foldedPacketH * 0.5) - 14; // Fills neatly inside the centered envelope pocket
+    const floatDy = Math.round(floatCenterY - letterStartCenterY);
+    const insertDy = Math.round(targetEnvCenterY - letterStartCenterY);
     foldLetter.style.setProperty('--insert-scale', insertScale.toFixed(4));
+    foldLetter.style.setProperty('--float-dy', `${floatDy}px`);
     foldLetter.style.setProperty('--insert-dy', `${insertDy}px`);
 
-    // Step 1 (0ms -> 220ms): Seamless 1:1 handoff from #rsvp-paper to #fold-letter (zero shrinking)
+    // Step 1 (0ms -> 220ms): Seamless 1:1 handoff from #rsvp-paper to #fold-letter (zero shrinking, full left/right texture)
     rsvpDispatch.classList.add('is-ready');
     rsvpPaper.classList.add('is-fading-out');
     if (submitRow) submitRow.classList.add('is-hiding');
@@ -972,19 +994,24 @@
       rsvpDispatch.classList.add('is-creased');
     }, 260);
 
-    // Step 3 (1900ms): Scale smaller to fit the envelope & slide gently inside the envelope pocket
+    // Step 3a (1880ms): Envelope appears in the middle while folded letter floats gently above its open mouth
+    setTimeout(() => {
+      rsvpDispatch.classList.add('is-floating');
+    }, 1880);
+
+    // Step 3b (2620ms): Folded letter glides down and fills neatly inside the centered envelope pocket
     setTimeout(() => {
       rsvpDispatch.classList.add('is-inserted');
-    }, 1900);
+    }, 2620);
 
-    // Step 4 (3100ms): Gently fold envelope top flap down & stamp with AS wax seal
+    // Step 4 (3620ms): Gently fold envelope top flap down & stamp with AS wax seal
     setTimeout(() => {
       rsvpDispatch.classList.add('is-sealed');
-    }, 3100);
+    }, 3620);
 
-    // Step 5 (4900ms): Transition smoothly to thank-you message without scrolling the page
+    // Step 5 (5350ms): Transition smoothly to thank-you message without scrolling the page
     setTimeout(() => {
-      rsvpDispatch.classList.remove('is-ready', 'is-creased', 'is-inserted', 'is-sealed');
+      rsvpDispatch.classList.remove('is-ready', 'is-creased', 'is-floating', 'is-inserted', 'is-sealed');
       rsvpDispatch.hidden = true;
       rsvpPaper.classList.remove('is-fading-out');
       if (submitRow) {
@@ -995,7 +1022,7 @@
       thanks.hidden = false;
       if (rsvpLetterArea) rsvpLetterArea.style.minHeight = '';
       thanks.focus({ preventScroll: true });
-    }, 4900);
+    }, 5350);
   }
 
   form.addEventListener('submit', async (e) => {
@@ -1037,7 +1064,7 @@
     clampBil(); bilField.hidden = true; thanks.hidden = true;
     if (rsvpDispatch) {
       rsvpDispatch.hidden = true;
-      rsvpDispatch.classList.remove('is-ready', 'is-creased', 'is-inserted', 'is-sealed');
+      rsvpDispatch.classList.remove('is-ready', 'is-creased', 'is-floating', 'is-inserted', 'is-sealed');
     }
     if (rsvpLetterArea) rsvpLetterArea.style.minHeight = '';
     rsvpPaper.classList.remove('is-morphing-to-letter', 'is-fading-out');
