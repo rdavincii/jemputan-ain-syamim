@@ -852,7 +852,7 @@
 
   function populateLetterSlicesFromForm(srcW, srcH) {
     if (!foldLetter) return;
-    const panelH = 76; // .fold-letter__panel height (3 * 76 = 228px)
+    const panelH = 74; // .fold-letter__panel height (3 * 74 = 222px)
     const targetW = foldLetter.getBoundingClientRect().width || (srcW * 0.88);
     const scaleX = targetW / srcW;
     const scaleY = (panelH * 3) / srcH;
@@ -908,21 +908,21 @@
     rsvpDispatch.hidden = false;
     populateLetterSlicesFromForm(srcW, srcH);
 
-    // Step 1: Steadily crease-fold top 1/3 of the form letter, then bottom 1/3 onto middle 1/3
+    // Step 1 (0ms): Gently crease-fold top 1/3 down, overlapped with bottom 1/3 folding up at 420ms
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         rsvpDispatch.classList.add('is-creased');
       });
     });
-    // Step 2: Slide folded form letter steadily down INSIDE the envelope pocket (behind .dispatch-env__pocket)
+    // Step 2 (1380ms — overlapped handoff): Gently place the folded letter deep INSIDE the plain envelope pocket
     setTimeout(() => {
       rsvpDispatch.classList.add('is-inserted');
-    }, 1450);
-    // Step 3: Fold envelope top flap down & stamp with AS wax seal
+    }, 1380);
+    // Step 3 (2450ms — overlapped handoff): Gently fold envelope top flap down & stamp with AS wax seal
     setTimeout(() => {
       rsvpDispatch.classList.add('is-sealed');
-    }, 2600);
-    // Step 4: Transition to thank-you message inside #rsvp-paper
+    }, 2450);
+    // Step 4 (4250ms): Transition to thank-you message inside #rsvp-paper
     setTimeout(() => {
       rsvpDispatch.hidden = true;
       rsvpDispatch.classList.remove('is-creased', 'is-inserted', 'is-sealed');
