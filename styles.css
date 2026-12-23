@@ -753,7 +753,32 @@ html.js [data-reveal].is-visible {
 }
 .invite__body--soft { margin-top: 18px; font-style: italic; color: var(--ink-soft); }
 .invite__honorific { margin-top: 14px; font: 600 .85rem/1.8 var(--caps); letter-spacing: .14em; color: var(--gold); }
-.invite__guest { margin-top: 10px; font: italic 500 1.35rem/1.4 var(--accent); color: var(--ink); }
+/* Guest name inside #jemputan shares the exact gold calligraphy + left-to-right shine + tilt style as #guest-name on cover */
+.invite__guest {
+  margin: 8px auto 2px;
+  font: 400 clamp(1.56rem, 6.6vw, 1.9rem)/1.38 var(--script);
+  padding: .12em .28em .18em;
+  max-width: 20rem;
+  text-wrap: balance;
+  background-color: #9A6E34;
+  background-image: linear-gradient(
+    112deg,
+    #9A6E34 0%,
+    #9A6E34 calc(var(--shine-pos, 20%) - 8%),
+    #C99D5E calc(var(--shine-pos, 20%) - 3%),
+    #FFF4CE var(--shine-pos, 20%),
+    #C99D5E calc(var(--shine-pos, 20%) + 3%),
+    #9A6E34 calc(var(--shine-pos, 20%) + 8%),
+    #9A6E34 100%
+  );
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #9A6E34;
+  filter: drop-shadow(0 1px 1px rgba(78, 18, 26, .1));
+}
 .invite__couple-full {
   margin: 16px auto 14px;
   padding: 2px 8px;
@@ -1212,7 +1237,8 @@ html.js [data-reveal].is-visible {
 .field { margin: 0; padding: 0; border: 0; min-width: 0; }
 .field > label, .field > legend { display: block; padding: 0; margin-bottom: 6px; font-size: 1.0625rem; font-weight: 500; color: var(--ink-deep); }
 .req { color: var(--gold); }
-.field__icon-label { display: flex !important; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.opt { font-size: .875rem; font-weight: 400; font-style: italic; color: var(--ink-soft); }
+.field__center-label { display: block; text-align: center; }
 .field input:not([type=radio]), .field textarea {
   width: 100%;
   padding: 10px 14px;
@@ -1230,14 +1256,42 @@ html.js [data-reveal].is-visible {
 .field.has-error .field__err { display: block; }
 .field.has-error input, .field.has-error .choices { border-color: var(--err); }
 
-.choices { display: grid; gap: 2px; border-radius: 12px; border: 1px solid transparent; }
-.choice { display: flex; align-items: center; gap: 12px; min-height: 40px; cursor: pointer; font-size: 1.0625rem; color: var(--ink-deep); }
+/* Side-by-side informal attendance choices */
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-3);
+  cursor: pointer;
+  font-size: .96rem;
+  line-height: 1.25;
+  text-align: left;
+  color: var(--ink-deep);
+  transition: border-color .2s var(--ease-out), background .2s var(--ease-out), box-shadow .2s var(--ease-out);
+}
+.choice:has(input:checked) {
+  border-color: var(--ink);
+  background: rgba(107, 29, 39, .05);
+  box-shadow: 0 2px 8px rgba(78, 18, 26, .06);
+}
 .choice input {
   appearance: none;
   -webkit-appearance: none;
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   margin: 0;
   border: 1.5px solid var(--field);
   border-radius: 50%;
@@ -1245,7 +1299,7 @@ html.js [data-reveal].is-visible {
   cursor: pointer;
   transition: background .2s, box-shadow .2s, border-color .2s;
 }
-.choice input:checked { border-color: var(--ink); background: var(--ink); box-shadow: inset 0 0 0 4px var(--paper-3); }
+.choice input:checked { border-color: var(--ink); background: var(--ink); box-shadow: inset 0 0 0 3.5px var(--paper-3); }
 .choice input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 /* Centered stepper with number in the middle */
@@ -1469,15 +1523,16 @@ html.js [data-reveal].is-visible {
   100% { transform: translateY(-6px); }
 }
 
+/* Sized smaller so "Ain & Syamim" sits cleanly between the left & right flower vases without overlapping */
 .closing__names {
   position: relative;
   z-index: 2;
   margin-top: 16px;
-  padding: 4px 12px 8px;
-  font: 400 clamp(2.85rem, 13.5vw, 3.5rem)/1.18 var(--script);
+  padding: 4px 10px 6px;
+  font: 400 clamp(1.75rem, 7.6vw, 2.15rem)/1.18 var(--script);
   color: var(--ink);
 }
-.closing__date { position: relative; z-index: 2; margin-top: 4px; font: italic 400 1.15rem/1.4 var(--accent); color: var(--gold); }
+.closing__date { position: relative; z-index: 2; margin-top: 2px; font: italic 400 1.05rem/1.4 var(--accent); color: var(--gold); }
 
 /* Flower vases placed at the bottom of the footer */
 .closing__urns {
@@ -1491,7 +1546,7 @@ html.js [data-reveal].is-visible {
 .closing__urns .urn {
   position: absolute;
   bottom: 0;
-  width: min(28vw, 122px);
+  width: min(23vw, 98px);
 }
 .closing__urns .urn--l { left: -4px; }
 .closing__urns .urn--r { right: -4px; transform: scaleX(-1); }

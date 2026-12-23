@@ -35,7 +35,7 @@ function doPost(e) {
   const nama = clean_(p.nama, 80);
   const telefon = clean_(p.telefon, 20).replace(/^'/, '');
   if (!nama) return json_({ ok: false, error: 'Nama diperlukan.' });
-  if (!/^[0-9+\-\s()]{7,20}$/.test(telefon)) return json_({ ok: false, error: 'No. telefon tidak sah.' });
+  if (telefon && !/^[0-9+\-\s()]{7,20}$/.test(telefon)) return json_({ ok: false, error: 'No. telefon tidak sah.' });
 
   const hadir = p.kehadiran === 'Hadir' ? 'Hadir' : 'Tidak Hadir';
   let bil = parseInt(p.bilangan, 10);
@@ -45,7 +45,7 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     getSheet_().appendRow([
-      new Date(), nama, "'" + telefon, hadir, bil, clean_(p.ucapan, 500), clean_(p.jemputan, 80)
+      new Date(), nama, telefon ? "'" + telefon : '', hadir, bil, clean_(p.ucapan, 500), clean_(p.jemputan, 80)
     ]);
   } finally {
     lock.releaseLock();

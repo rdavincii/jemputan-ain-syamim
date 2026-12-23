@@ -676,7 +676,8 @@
   function validate(data) {
     const errs = [];
     if (!data.get('nama').trim()) errs.push('nama');
-    if (!/^[0-9+\-\s()]{7,20}$/.test(data.get('telefon').trim())) errs.push('telefon');
+    const tel = (data.get('telefon') || '').trim();
+    if (tel && !/^[0-9+\-\s()]{7,20}$/.test(tel)) errs.push('telefon');
     if (!data.get('kehadiran')) errs.push('kehadiran');
     $$('.field', form).forEach((f) => f.classList.remove('has-error'));
     errs.forEach((name) => $(`[data-for="${name}"]`).closest('.field').classList.add('has-error'));
