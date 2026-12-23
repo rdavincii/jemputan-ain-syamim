@@ -28,7 +28,7 @@
   --shadow: rgba(78, 18, 26, .16);
 
   --script: 'Pinyon Script', 'Snell Roundhand', cursive;
-  --script-clear: 'Allura', 'Pinyon Script', cursive;
+  --script-clear: 'Alex Brush', 'Pinyon Script', cursive;
   --serif: 'Cormorant Garamond', 'Cormorant', Georgia, serif;
   --caps: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif;
   --accent: 'Playfair Display', Georgia, serif;
@@ -765,7 +765,7 @@ html.js [data-reveal].is-visible {
 }
 .invite__salam { font: italic 400 1.35rem/1.45 var(--accent); color: var(--ink); }
 .invite__body { margin-top: 12px; font-size: 1.15rem; color: var(--ink-deep); }
-/* Clear, highly legible wedding calligraphy (Allura) for parents & full couple names */
+/* Elegant, legible brush calligraphy (Alex Brush) for parents & full couple names */
 .invite__parents {
   margin: 4px auto 16px;
   padding: 2px 8px;
@@ -773,9 +773,9 @@ html.js [data-reveal].is-visible {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  font: 400 clamp(1.92rem, 8.2vw, 2.35rem)/1.24 var(--script-clear);
+  font: 400 clamp(1.88rem, 8vw, 2.3rem)/1.24 var(--script-clear);
   color: var(--ink);
-  -webkit-text-stroke: 0.25px currentColor;
+  -webkit-text-stroke: 0.2px currentColor;
 }
 .invite__parents-amp {
   font: italic 400 .48em/1.2 var(--accent);
@@ -822,9 +822,9 @@ html.js [data-reveal].is-visible {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  font: 400 clamp(1.92rem, 8.2vw, 2.35rem)/1.24 var(--script-clear);
+  font: 400 clamp(1.88rem, 8vw, 2.3rem)/1.24 var(--script-clear);
   color: var(--ink);
-  -webkit-text-stroke: 0.25px currentColor;
+  -webkit-text-stroke: 0.2px currentColor;
 }
 .invite__couple-full > span {
   display: block;
@@ -1150,13 +1150,13 @@ html.js [data-reveal].is-visible {
   position: absolute;
   inset: 0;
   z-index: 5;
-  padding: 12px 0 24px;
+  padding: 8px 0 16px;
   display: flex;
   justify-content: center;
   align-items: center;
   opacity: 0;
   pointer-events: none;
-  transition: opacity .42s ease;
+  transition: opacity .38s ease;
 }
 .rsvp-dispatch.is-ready {
   opacity: 1;
@@ -1172,13 +1172,13 @@ html.js [data-reveal].is-visible {
 .dispatch-env {
   position: absolute;
   left: 50%;
-  bottom: 4px;
-  width: 94%;
-  height: 162px;
+  bottom: 6px;
+  width: 90%;
+  height: 154px;
   transform: translateX(-50%);
   pointer-events: none;
 }
-/* Layer 1 (Back): Simple plain warm ivory envelope interior (no outlines or patterned lines) */
+/* Layer 1 (Back): Simple plain warm ivory envelope interior */
 .dispatch-env__back {
   position: absolute;
   inset: 0;
@@ -1188,8 +1188,8 @@ html.js [data-reveal].is-visible {
   box-shadow: 0 14px 30px rgba(78, 18, 26, .13);
   z-index: 1;
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity .75s var(--ease-out) .2s, transform .85s var(--ease-out) .2s;
+  transform: translateY(10px);
+  transition: opacity .65s var(--ease-out) .15s, transform .75s var(--ease-out) .15s;
 }
 /* Plain open top flap silhouette behind the letter before sealing */
 .dispatch-env__back::before {
@@ -1198,10 +1198,10 @@ html.js [data-reveal].is-visible {
   left: 0;
   right: 0;
   bottom: 100%;
-  height: 76px;
+  height: 72px;
   clip-path: polygon(0 100%, 50% 4%, 100% 100%);
   background: #EDE4D7;
-  transition: opacity .35s ease;
+  transition: opacity .3s ease;
 }
 .rsvp-dispatch.is-sealed .dispatch-env__back::before {
   opacity: 0;
@@ -1214,42 +1214,33 @@ html.js [data-reveal].is-visible {
   left: 4%;
   right: 4%;
   bottom: 4px;
-  height: 304px;
+  height: 302px;
   overflow: hidden;
   z-index: 2;
   perspective: 1100px;
 }
+/* Shrunk compact 3-panel letter (`width: 84%`, `height: 204px` = 3 × `68px` panels) */
 .fold-letter {
   position: absolute;
   left: 50%;
   top: 4px;
-  width: 94%;
-  height: 222px;
+  width: 84%;
+  height: 204px;
   transform: translateX(-50%) translateY(0) scale(1);
   transform-style: preserve-3d;
-  transition: transform 1.25s cubic-bezier(.25, 1, .5, 1), opacity .5s ease;
+  transition: transform 1.15s cubic-bezier(.25, 1, .5, 1), opacity .45s ease;
 }
 .fold-letter__panel {
   position: absolute;
   left: 0;
   right: 0;
-  height: 74px;
+  height: 68px;
   overflow: hidden;
   border: 0;
   background: #F6F0E4;
-  box-shadow: none;
+  box-shadow: inset 0 -1px 0 rgba(176, 135, 82, .16);
   transform-style: preserve-3d;
-  transition: transform 1.05s cubic-bezier(.32, .08, .24, 1), filter 1.05s ease;
-}
-/* Clean plain paper back when top & bottom panels fold over (`backface-visibility: hidden` hides reversed text) */
-.fold-letter__panel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, #F3EBDD 0%, #ECE2D0 100%);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transform: rotateX(180deg);
+  transition: transform .78s cubic-bezier(.4, 0, .2, 1), background-color .78s ease, box-shadow .78s ease;
 }
 .fold-letter__slice {
   position: absolute;
@@ -1258,55 +1249,59 @@ html.js [data-reveal].is-visible {
   top: 0;
   pointer-events: none;
   transform-origin: 0 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transition: opacity .05s linear;
-}
-/* Hide the front text at the exact 90deg midpoint of each fold so the back of the folded flap is clean plain paper */
-.rsvp-dispatch.is-creased .fold-letter__panel--top .fold-letter__slice {
-  opacity: 0;
-  transition-delay: .46s;
-}
-.rsvp-dispatch.is-creased .fold-letter__panel--bot .fold-letter__slice {
-  opacity: 0;
-  transition-delay: .88s;
+  transition: opacity .04s linear;
 }
 .fold-letter__panel--top {
   top: 0;
-  border-radius: 10px 10px 0 0;
+  border-radius: 8px 8px 0 0;
   transform-origin: 50% 100%;
   z-index: 3;
 }
 .fold-letter__panel--mid {
-  top: 74px;
+  top: 68px;
   z-index: 2;
 }
 .fold-letter__panel--bot {
-  top: 148px;
-  border-radius: 0 0 10px 10px;
+  top: 136px;
+  border-radius: 0 0 8px 8px;
   transform-origin: 50% 0%;
   z-index: 4;
 }
 
-/* Step 1: Gently fold top 1/3 down, overlapped with bottom 1/3 folding up */
+/* Sequential 3-Fold:
+   1) Top panel folds down to middle (0s -> 0.78s), lying 100% flat (-180deg)
+   2) Bottom panel folds up to middle (0.76s -> 1.54s), lying 100% flat (180deg) */
 .rsvp-dispatch.is-creased .fold-letter__panel--top {
-  transform: rotateX(-176deg);
-  filter: brightness(.96);
+  transform: rotateX(-180deg);
+  background: #EFE6D6;
+  border-radius: 0;
+  box-shadow: 0 -2px 6px rgba(78, 18, 26, .08);
+}
+.rsvp-dispatch.is-creased .fold-letter__panel--top .fold-letter__slice {
+  opacity: 0;
+  transition-delay: .36s;
 }
 .rsvp-dispatch.is-creased .fold-letter__panel--bot {
-  transform: rotateX(176deg);
-  filter: brightness(.97);
-  transition-delay: .42s;
+  transform: rotateX(180deg);
+  background: #F4ECE0;
+  border-radius: 0;
+  box-shadow: 0 2px 6px rgba(78, 18, 26, .10);
+  transition-delay: .76s;
 }
-/* Step 2: Gently place the folded letter deep INSIDE the plain envelope pocket (`z-index: 2` behind pocket `z-index: 3`) */
-.rsvp-dispatch.is-inserted .fold-letter {
-  transform: translateX(-50%) translateY(148px) scale(.92);
-}
-.rsvp-dispatch.is-sealed .fold-letter {
-  transform: translateX(-50%) translateY(156px) scale(.9);
+.rsvp-dispatch.is-creased .fold-letter__panel--bot .fold-letter__slice {
+  opacity: 0;
+  transition-delay: 1.12s;
 }
 
-/* Layer 3 (Front Pocket): Simple plain warm ivory V-pocket (no outlines, no lines) covering the letter inside */
+/* Step 3: Gently slide the neat 68px folded letter packet deep INSIDE the envelope pocket (`translateY(146px)`) */
+.rsvp-dispatch.is-inserted .fold-letter {
+  transform: translateX(-50%) translateY(146px) scale(.94);
+}
+.rsvp-dispatch.is-sealed .fold-letter {
+  transform: translateX(-50%) translateY(152px) scale(.92);
+}
+
+/* Layer 3 (Front Pocket): Simple plain warm ivory V-pocket (shallower 34% V-notch neatly covers the folded letter inside) */
 .dispatch-env__pocket {
   position: absolute;
   inset: 0;
@@ -1314,17 +1309,17 @@ html.js [data-reveal].is-visible {
   overflow: hidden;
   z-index: 3;
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(10px);
   border: 0;
   box-shadow: none;
   filter: drop-shadow(0 -2px 5px rgba(78, 18, 26, .06));
-  transition: opacity .75s var(--ease-out) .2s, transform .85s var(--ease-out) .2s;
+  transition: opacity .65s var(--ease-out) .15s, transform .75s var(--ease-out) .15s;
 }
 .dispatch-env__pocket::before {
   content: "";
   position: absolute;
   inset: 0;
-  clip-path: polygon(0 0, 50% 48%, 100% 0, 100% 100%, 0 100%);
+  clip-path: polygon(0 0, 50% 34%, 100% 0, 100% 100%, 0 100%);
   background: linear-gradient(180deg, #F6EFE3 0%, #EFE6D6 100%);
 }
 /* Layer 4 (Top Closing Flap): Simple plain warm ivory triangle that gently folds down over the pocket */
@@ -1333,7 +1328,7 @@ html.js [data-reveal].is-visible {
   left: 0;
   right: 0;
   top: 0;
-  height: 84px;
+  height: 82px;
   z-index: 4;
   transform-origin: 50% 0%;
   transform: rotateX(180deg);
@@ -1341,7 +1336,7 @@ html.js [data-reveal].is-visible {
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   background: linear-gradient(180deg, #FAF5EC 0%, #F1E8D8 100%);
   filter: drop-shadow(0 4px 8px rgba(78, 18, 26, .10));
-  transition: transform .95s cubic-bezier(.32, .08, .24, 1), opacity .3s ease;
+  transition: transform .92s cubic-bezier(.32, .08, .24, 1), opacity .3s ease;
 }
 .rsvp-dispatch.is-creased .dispatch-env__back,
 .rsvp-dispatch.is-creased .dispatch-env__pocket,
@@ -1665,16 +1660,20 @@ html.js [data-reveal].is-visible {
   font: italic 400 .95rem/1.25 var(--serif);
   color: var(--ink-soft);
 }
+/* Phone numbers use the same Cormorant SC font as "Hubungi" with lining-nums + tabular-nums so all digits sit on one straight line */
 .contact-item__tel {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 11px;
+  padding: 7px 12px;
   border-radius: 999px;
   border: 1px solid rgba(176, 135, 82, .45);
   background: rgba(107, 29, 39, .06);
   color: var(--ink);
-  font: 600 .95rem/1 var(--serif);
+  font: 600 .88rem/1 var(--caps);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: "lnum" 1, "tnum" 1;
+  letter-spacing: .06em;
   text-decoration: none;
   white-space: nowrap;
   transition: background .2s var(--ease-out), color .2s var(--ease-out), transform .15s var(--ease-out);

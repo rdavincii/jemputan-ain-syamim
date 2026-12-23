@@ -205,13 +205,13 @@
       playTone(880.00, 0.0, 0.65, 0.045, 'sine');  // A5
       playTone(1174.66, 0.11, 0.95, 0.042, 'sine'); // D6
     } else if (type === 'rsvp') {
-      // Steady tri-fold paper crease rustles + envelope insertion + wax-seal stamp chime
-      playNoiseSwish(0.08, 0.28, 960, 2.2, 0.048, 700);
-      playNoiseSwish(0.50, 0.28, 1060, 2.2, 0.045, 740);
-      playNoiseSwish(1.42, 0.48, 660, 1.8, 0.044, 1100);
-      playTone(587.33, 2.95, 0.75, 0.035, 'sine'); // D5
-      playTone(739.99, 3.07, 0.85, 0.038, 'sine'); // F#5
-      playTone(880.00, 3.19, 1.15, 0.042, 'sine'); // A5
+      // Sequential tri-fold paper crease rustles (top fold, then bottom fold) + envelope insertion + wax-seal stamp chime
+      playNoiseSwish(0.65, 0.28, 960, 2.2, 0.048, 700);
+      playNoiseSwish(1.42, 0.28, 1060, 2.2, 0.045, 740);
+      playNoiseSwish(2.25, 0.48, 660, 1.8, 0.044, 1100);
+      playTone(587.33, 3.85, 0.75, 0.035, 'sine'); // D5
+      playTone(739.99, 3.97, 0.85, 0.038, 'sine'); // F#5
+      playTone(880.00, 4.09, 1.15, 0.042, 'sine'); // A5
     }
   }
 
@@ -432,8 +432,8 @@
     };
 
     const particles = [];
-    for (let i = 0; i < 96; i++) particles.push(makeMote(false));
-    for (let i = 0; i < 38; i++) particles.push(makeMote(true));
+    for (let i = 0; i < 165; i++) particles.push(makeMote(false));
+    for (let i = 0; i < 58; i++) particles.push(makeMote(true));
 
     let prevScrollY = window.scrollY;
     let scrollMomentum = 0;
@@ -853,8 +853,8 @@
 
   function populateLetterSlicesFromForm(srcW, srcH) {
     if (!foldLetter) return;
-    const panelH = 74; // .fold-letter__panel height (3 * 74 = 222px)
-    const targetW = foldLetter.getBoundingClientRect().width || (srcW * 0.88);
+    const panelH = 68; // .fold-letter__panel height (3 * 68 = 204px)
+    const targetW = foldLetter.getBoundingClientRect().width || (srcW * 0.76);
     const scaleX = targetW / srcW;
     const scaleY = (panelH * 3) / srcH;
 
@@ -919,10 +919,10 @@
     rsvpDispatch.hidden = false;
     populateLetterSlicesFromForm(srcW, srcH);
 
-    // Compute exact morph scale & vertical alignment from #rsvp-paper to #fold-letter
+    // Compute exact shrink scale & vertical alignment from #rsvp-paper to #fold-letter
     const flRect = foldLetter.getBoundingClientRect();
-    const morphSx = ((flRect.width || srcW * 0.88) / srcW).toFixed(4);
-    const morphSy = ((flRect.height || 222) / srcH).toFixed(4);
+    const morphSx = ((flRect.width || srcW * 0.76) / srcW).toFixed(4);
+    const morphSy = ((flRect.height || 204) / srcH).toFixed(4);
     const srcCenterY = srcRect.top + srcRect.height * 0.5;
     const flCenterY = flRect.top + flRect.height * 0.5;
     const morphDy = (flCenterY - srcCenterY).toFixed(1);
@@ -930,32 +930,32 @@
     rsvpPaper.style.setProperty('--morph-sy', morphSy);
     rsvpPaper.style.setProperty('--morph-dy', `${morphDy}px`);
 
-    // Phase 0 (0ms -> 620ms): Smoothly morph #rsvp-paper into the exact position & size of #fold-letter
+    // Step 1 (0ms -> 620ms): Shrink #rsvp-paper into the compact 3-panel letter sheet
     rsvpPaper.classList.add('is-morphing-to-letter');
     if (submitRow) submitRow.classList.add('is-hiding');
 
-    // Crossfade #rsvp-dispatch in at 420ms while #rsvp-paper finishes morphing so there is zero flash or jump
+    // Crossfade #rsvp-dispatch in at 440ms as #rsvp-paper finishes shrinking
     setTimeout(() => {
       rsvpDispatch.classList.add('is-ready');
       rsvpPaper.classList.add('is-fading-out');
-    }, 420);
+    }, 440);
 
-    // Step 1 (680ms): Gently crease-fold top 1/3 down, overlapped with bottom 1/3 folding up at +420ms
+    // Step 2 (650ms): Fold top 1/3 to middle (0.78s), then bottom 1/3 to middle (+0.76s delay -> finishes at 2200ms)
     setTimeout(() => {
       rsvpDispatch.classList.add('is-creased');
-    }, 680);
+    }, 650);
 
-    // Step 2 (2050ms): Gently place the folded letter deep INSIDE the plain envelope pocket
+    // Step 3 (2250ms): Gently slide the neat folded letter packet deep INSIDE the plain envelope pocket
     setTimeout(() => {
       rsvpDispatch.classList.add('is-inserted');
-    }, 2050);
+    }, 2250);
 
-    // Step 3 (3150ms): Gently fold envelope top flap down & stamp with AS wax seal
+    // Step 4 (3400ms): Gently fold envelope top flap down & stamp with AS wax seal
     setTimeout(() => {
       rsvpDispatch.classList.add('is-sealed');
-    }, 3150);
+    }, 3400);
 
-    // Step 4 (4850ms): Transition smoothly to thank-you message without scrolling the page
+    // Step 5 (5200ms): Transition smoothly to thank-you message without scrolling the page
     setTimeout(() => {
       rsvpDispatch.classList.remove('is-ready', 'is-creased', 'is-inserted', 'is-sealed');
       rsvpDispatch.hidden = true;
@@ -968,7 +968,7 @@
       thanks.hidden = false;
       if (rsvpLetterArea) rsvpLetterArea.style.minHeight = '';
       thanks.focus({ preventScroll: true });
-    }, 4850);
+    }, 5200);
   }
 
   form.addEventListener('submit', async (e) => {
