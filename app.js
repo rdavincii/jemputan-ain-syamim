@@ -801,9 +801,11 @@
       .catch(() => {});
   }
 
-  /* ---------- RSVP with 3D Paper Crease Fold & Envelope Sealing Animation ---------- */
+  /* ---------- RSVP with 3D Real-Form Crease Fold & Envelope Sealing Animation ---------- */
   const rsvpPaper = $('#rsvp-paper');
+  const submitRow = $('#submit-row');
   const rsvpDispatch = $('#rsvp-dispatch');
+  const foldLetter = $('#fold-letter');
   const form = $('#rsvp-form');
   const status = $('#form-status');
   const submit = $('#rsvp-submit');
@@ -848,6 +850,39 @@
     return errs.length === 0;
   }
 
+  function populateLetterSlicesFromForm(srcW, srcH) {
+    if (!foldLetter) return;
+    const panelH = 76; // .fold-letter__panel height (3 * 76 = 228px)
+    const targetW = foldLetter.getBoundingClientRect().width || (srcW * 0.88);
+    const scaleX = targetW / srcW;
+    const scaleY = (panelH * 3) / srcH;
+
+    $$('.fold-letter__slice', foldLetter).forEach((sliceEl, idx) => {
+      sliceEl.innerHTML = '';
+      const clone = form.cloneNode(true);
+      clone.removeAttribute('id');
+      // Copy live input/textarea/radio states into the cloned letter slice
+      const origInputs = $$('input, textarea', form);
+      const cloneInputs = $$('input, textarea', clone);
+      origInputs.forEach((inp, i) => {
+        if (!cloneInputs[i]) return;
+        if (inp.type === 'radio' || inp.type === 'checkbox') {
+          cloneInputs[i].checked = inp.checked;
+        } else {
+          cloneInputs[i].value = inp.value;
+          cloneInputs[i].setAttribute('value', inp.value);
+        }
+      });
+      clone.style.padding = getComputedStyle(rsvpPaper).padding;
+      clone.style.width = `${srcW}px`;
+      clone.style.height = `${srcH}px`;
+      sliceEl.style.width = `${srcW}px`;
+      sliceEl.style.height = `${srcH}px`;
+      sliceEl.style.transform = `translateY(${-idx * panelH}px) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`;
+      sliceEl.appendChild(clone);
+    });
+  }
+
   function playLetterFoldEnvelopeAnimation(nama, hadir, bilangan) {
     playSfx('rsvp');
     $('#thanks-title').textContent = `Terima kasih, ${nama.split(/\s+/)[0]}`;
@@ -858,36 +893,44 @@
 
     if (reduce || !rsvpDispatch) {
       form.hidden = true;
+      if (submitRow) submitRow.hidden = true;
       thanks.hidden = false;
       thanks.focus();
       return;
     }
 
-    rsvpPaper.classList.add('is-folding');
-    setTimeout(() => {
-      form.hidden = true;
-      rsvpDispatch.hidden = false;
-      // Step 1: Steadily crease-fold top panel, then bottom panel onto middle panel
+    // Measure live #rsvp-paper dimensions before hiding it, then unhide #rsvp-dispatch and snapshot the 3 form slices
+    const srcRect = rsvpPaper.getBoundingClientRect();
+    const srcW = srcRect.width || 300;
+    const srcH = srcRect.height || 300;
+    rsvpPaper.hidden = true;
+    if (submitRow) submitRow.hidden = true;
+    rsvpDispatch.hidden = false;
+    populateLetterSlicesFromForm(srcW, srcH);
+
+    // Step 1: Steadily crease-fold top 1/3 of the form letter, then bottom 1/3 onto middle 1/3
+    requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         rsvpDispatch.classList.add('is-creased');
       });
-      // Step 2: Slide folded letter steadily down INSIDE the envelope pocket (behind .dispatch-env__pocket)
-      setTimeout(() => {
-        rsvpDispatch.classList.add('is-inserted');
-      }, 1450);
-      // Step 3: Fold envelope top flap down & stamp with AS wax seal
-      setTimeout(() => {
-        rsvpDispatch.classList.add('is-sealed');
-      }, 2600);
-      // Step 4: Transition to thank-you message after admiring the sealed envelope
-      setTimeout(() => {
-        rsvpDispatch.hidden = true;
-        rsvpDispatch.classList.remove('is-creased', 'is-inserted', 'is-sealed');
-        rsvpPaper.classList.remove('is-folding');
-        thanks.hidden = false;
-        thanks.focus();
-      }, 4200);
-    }, 480);
+    });
+    // Step 2: Slide folded form letter steadily down INSIDE the envelope pocket (behind .dispatch-env__pocket)
+    setTimeout(() => {
+      rsvpDispatch.classList.add('is-inserted');
+    }, 1450);
+    // Step 3: Fold envelope top flap down & stamp with AS wax seal
+    setTimeout(() => {
+      rsvpDispatch.classList.add('is-sealed');
+    }, 2600);
+    // Step 4: Transition to thank-you message inside #rsvp-paper
+    setTimeout(() => {
+      rsvpDispatch.hidden = true;
+      rsvpDispatch.classList.remove('is-creased', 'is-inserted', 'is-sealed');
+      form.hidden = true;
+      rsvpPaper.hidden = false;
+      thanks.hidden = false;
+      thanks.focus();
+    }, 4250);
   }
 
   form.addEventListener('submit', async (e) => {
@@ -931,8 +974,10 @@
       rsvpDispatch.hidden = true;
       rsvpDispatch.classList.remove('is-creased', 'is-inserted', 'is-sealed');
     }
-    rsvpPaper.classList.remove('is-folding');
-    form.hidden = false; status.textContent = '';
+    rsvpPaper.hidden = false;
+    form.hidden = false;
+    if (submitRow) submitRow.hidden = false;
+    status.textContent = '';
     form.elements.nama.focus();
   });
   try {

@@ -8,15 +8,15 @@
   <meta property="og:title" content="Walimatul Urus Ain &amp; Syamim">
   <meta property="og:description" content="Khamis, 27 Mei 2027, 12 tengah hari hingga 4.30 petang di Kelaboran, Tumpat">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="assets/garden-scene.webp?v=18">
+  <meta property="og:image" content="assets/garden-scene.webp?v=20">
   <meta name="theme-color" content="#F7F3EC">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%236B1D27' stroke='%23C89F68' stroke-width='2.5'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Georgia,serif' font-style='italic' font-size='26' fill='%23E8C78E'%3EAS%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+SC:wght@500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@1,400;1,500&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="assets/envelope-paper.webp?v=18">
-  <link rel="preload" as="image" href="assets/garden-scene.webp?v=18">
-  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="preload" as="image" href="assets/envelope-paper.webp?v=20">
+  <link rel="preload" as="image" href="assets/garden-scene.webp?v=20">
+  <link rel="stylesheet" href="styles.css?v=20">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body class="is-locked">
@@ -260,7 +260,7 @@
             </fieldset>
 
             <div class="field" id="field-bilangan" hidden>
-              <label for="f-bilangan" class="field__center-label">Bilangan tetamu yang turut hadir, termasuk anda</label>
+              <label for="f-bilangan" class="field__left-label">Bilangan tetamu hadir, termasuk anda</label>
               <div class="stepper">
                 <button type="button" class="stepper__btn" data-step="-1" aria-label="Kurangkan">−</button>
                 <input id="f-bilangan" name="bilangan" type="number" inputmode="numeric" min="1" max="10" value="1">
@@ -282,51 +282,44 @@
               <label for="f-website">Website</label>
               <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
             </div>
-
-            <div class="submit-row">
-              <button class="btn btn--primary" id="rsvp-submit" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg><span class="btn__label">Hantar Maklum Balas</span></button>
-            </div>
-            <p class="form__status" id="form-status" role="status" aria-live="polite"></p>
           </form>
-
-          <!-- 3D Tri-Fold Letter Crease + True Envelope Pocket Layering Stage -->
-          <div class="rsvp-dispatch" id="rsvp-dispatch" hidden aria-hidden="true">
-            <div class="dispatch-scene">
-              <div class="dispatch-env">
-                <!-- Layer 1: Envelope back & open top flap behind the letter -->
-                <span class="dispatch-env__back"></span>
-                <!-- Layer 2: Tri-folding letter slots INSIDE between back (1) and front pocket (3) -->
-                <div class="dispatch-letter-slot">
-                  <div class="fold-letter">
-                    <div class="fold-letter__panel fold-letter__panel--top">
-                      <span class="fold-letter__line fold-letter__line--title"></span>
-                      <span class="fold-letter__line"></span>
-                    </div>
-                    <div class="fold-letter__panel fold-letter__panel--mid">
-                      <span class="fold-letter__line"></span>
-                      <span class="fold-letter__line fold-letter__line--short"></span>
-                    </div>
-                    <div class="fold-letter__panel fold-letter__panel--bot">
-                      <span class="fold-letter__line fold-letter__line--sig"></span>
-                    </div>
-                  </div>
-                </div>
-                <!-- Layer 3: Front pocket covers the letter as it slides inside -->
-                <span class="dispatch-env__pocket"></span>
-                <!-- Layer 4: Top flap folds down over the pocket -->
-                <span class="dispatch-env__flap"></span>
-                <!-- Layer 5: AS wax seal stamps the closed flap -->
-                <span class="dispatch-env__seal wax-shine">
-                  <img src="assets/seal.webp?v=18" alt="" width="120" height="120">
-                </span>
-              </div>
-            </div>
-          </div>
 
           <div class="thanks" id="thanks" hidden tabindex="-1">
             <p class="thanks__title" id="thanks-title">Terima kasih</p>
             <p class="thanks__body" id="thanks-body">Maklum balas anda telah kami terima</p>
             <button class="link-caps link-caps--btn" id="rsvp-again" type="button">Hantar untuk tetamu lain</button>
+          </div>
+        </div>
+
+        <!-- Submit button placed OUTSIDE and BELOW the letter (#rsvp-paper) -->
+        <div class="submit-row" id="submit-row">
+          <button class="btn btn--primary" id="rsvp-submit" type="submit" form="rsvp-form"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg><span class="btn__label">Hantar Maklum Balas</span></button>
+          <p class="form__status" id="form-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <!-- 3D Tri-Fold Stage: Folds the actual #rsvp-paper form into 3 panels and tucks it INSIDE the envelope -->
+        <div class="rsvp-dispatch" id="rsvp-dispatch" hidden aria-hidden="true">
+          <div class="dispatch-scene" id="dispatch-scene">
+            <div class="dispatch-env">
+              <!-- Layer 1: Envelope back & open top flap behind the folding form letter -->
+              <span class="dispatch-env__back"></span>
+              <!-- Layer 2: The actual 3-panel form letter slots INSIDE between back (1) and front pocket (3) -->
+              <div class="dispatch-letter-slot">
+                <div class="fold-letter" id="fold-letter">
+                  <div class="fold-letter__panel fold-letter__panel--top"><div class="fold-letter__slice" data-slice="0"></div></div>
+                  <div class="fold-letter__panel fold-letter__panel--mid"><div class="fold-letter__slice" data-slice="1"></div></div>
+                  <div class="fold-letter__panel fold-letter__panel--bot"><div class="fold-letter__slice" data-slice="2"></div></div>
+                </div>
+              </div>
+              <!-- Layer 3: Front pocket covers the form letter as it slides inside -->
+              <span class="dispatch-env__pocket"></span>
+              <!-- Layer 4: Top flap folds down over the pocket -->
+              <span class="dispatch-env__flap"></span>
+              <!-- Layer 5: AS wax seal stamps the closed flap -->
+              <span class="dispatch-env__seal wax-shine">
+                <img src="assets/seal.webp?v=20" alt="" width="120" height="120">
+              </span>
+            </div>
           </div>
         </div>
       </div>
@@ -381,7 +374,7 @@
 
   <noscript><style>.cover,.dock{display:none!important}body.is-locked{overflow:auto}[data-enter],[data-reveal]{opacity:1!important;transform:none!important}</style></noscript>
   <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
-  <script src="config.js?v=19"></script>
-  <script src="app.js?v=19"></script>
+  <script src="config.js?v=20"></script>
+  <script src="app.js?v=20"></script>
 </body>
 </html>
