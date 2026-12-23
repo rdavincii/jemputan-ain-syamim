@@ -802,6 +802,7 @@
   }
 
   /* ---------- RSVP with 3D Real-Form Crease Fold & Envelope Sealing Animation ---------- */
+  const rsvpLetterArea = $('#rsvp-letter-area');
   const rsvpPaper = $('#rsvp-paper');
   const submitRow = $('#submit-row');
   const rsvpDispatch = $('#rsvp-dispatch');
@@ -891,46 +892,83 @@
       ? `Kami menantikan kehadiran ${guestCountText} pada 27 Mei nanti`
       : 'Terima kasih atas makluman dan doa anda';
 
+    // Blur any active input without scrolling so mobile keyboards don't jump the page
+    const savedScrollY = window.scrollY;
+    if (document.activeElement && form.contains(document.activeElement)) {
+      try { document.activeElement.blur(); } catch (_) {}
+    }
+    window.scrollTo(0, savedScrollY);
+
     if (reduce || !rsvpDispatch) {
       form.hidden = true;
       if (submitRow) submitRow.hidden = true;
       thanks.hidden = false;
-      thanks.focus();
+      thanks.focus({ preventScroll: true });
       return;
     }
 
-    // Measure live #rsvp-paper dimensions before hiding it, then unhide #rsvp-dispatch and snapshot the 3 form slices
+    // Lock the height of #rsvp-letter-area so the document height NEVER changes by even 1px
+    if (rsvpLetterArea) {
+      rsvpLetterArea.style.minHeight = `${rsvpLetterArea.offsetHeight}px`;
+    }
+
+    // Measure live #rsvp-paper and prepare the in-place overlay #rsvp-dispatch
     const srcRect = rsvpPaper.getBoundingClientRect();
     const srcW = srcRect.width || 300;
     const srcH = srcRect.height || 300;
-    rsvpPaper.hidden = true;
-    if (submitRow) submitRow.hidden = true;
     rsvpDispatch.hidden = false;
     populateLetterSlicesFromForm(srcW, srcH);
 
-    // Step 1 (0ms): Gently crease-fold top 1/3 down, overlapped with bottom 1/3 folding up at 420ms
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        rsvpDispatch.classList.add('is-creased');
-      });
-    });
-    // Step 2 (1380ms — overlapped handoff): Gently place the folded letter deep INSIDE the plain envelope pocket
+    // Compute exact morph scale & vertical alignment from #rsvp-paper to #fold-letter
+    const flRect = foldLetter.getBoundingClientRect();
+    const morphSx = ((flRect.width || srcW * 0.88) / srcW).toFixed(4);
+    const morphSy = ((flRect.height || 222) / srcH).toFixed(4);
+    const srcCenterY = srcRect.top + srcRect.height * 0.5;
+    const flCenterY = flRect.top + flRect.height * 0.5;
+    const morphDy = (flCenterY - srcCenterY).toFixed(1);
+    rsvpPaper.style.setProperty('--morph-sx', morphSx);
+    rsvpPaper.style.setProperty('--morph-sy', morphSy);
+    rsvpPaper.style.setProperty('--morph-dy', `${morphDy}px`);
+
+    // Phase 0 (0ms -> 620ms): Smoothly morph #rsvp-paper into the exact position & size of #fold-letter
+    rsvpPaper.classList.add('is-morphing-to-letter');
+    if (submitRow) submitRow.classList.add('is-hiding');
+
+    // Crossfade #rsvp-dispatch in at 420ms while #rsvp-paper finishes morphing so there is zero flash or jump
+    setTimeout(() => {
+      rsvpDispatch.classList.add('is-ready');
+      rsvpPaper.classList.add('is-fading-out');
+    }, 420);
+
+    // Step 1 (680ms): Gently crease-fold top 1/3 down, overlapped with bottom 1/3 folding up at +420ms
+    setTimeout(() => {
+      rsvpDispatch.classList.add('is-creased');
+    }, 680);
+
+    // Step 2 (2050ms): Gently place the folded letter deep INSIDE the plain envelope pocket
     setTimeout(() => {
       rsvpDispatch.classList.add('is-inserted');
-    }, 1380);
-    // Step 3 (2450ms — overlapped handoff): Gently fold envelope top flap down & stamp with AS wax seal
+    }, 2050);
+
+    // Step 3 (3150ms): Gently fold envelope top flap down & stamp with AS wax seal
     setTimeout(() => {
       rsvpDispatch.classList.add('is-sealed');
-    }, 2450);
-    // Step 4 (4250ms): Transition to thank-you message inside #rsvp-paper
+    }, 3150);
+
+    // Step 4 (4850ms): Transition smoothly to thank-you message without scrolling the page
     setTimeout(() => {
+      rsvpDispatch.classList.remove('is-ready', 'is-creased', 'is-inserted', 'is-sealed');
       rsvpDispatch.hidden = true;
-      rsvpDispatch.classList.remove('is-creased', 'is-inserted', 'is-sealed');
+      rsvpPaper.classList.remove('is-morphing-to-letter', 'is-fading-out');
+      if (submitRow) {
+        submitRow.classList.remove('is-hiding');
+        submitRow.hidden = true;
+      }
       form.hidden = true;
-      rsvpPaper.hidden = false;
       thanks.hidden = false;
-      thanks.focus();
-    }, 4250);
+      if (rsvpLetterArea) rsvpLetterArea.style.minHeight = '';
+      thanks.focus({ preventScroll: true });
+    }, 4850);
   }
 
   form.addEventListener('submit', async (e) => {
@@ -972,13 +1010,16 @@
     clampBil(); bilField.hidden = true; thanks.hidden = true;
     if (rsvpDispatch) {
       rsvpDispatch.hidden = true;
-      rsvpDispatch.classList.remove('is-creased', 'is-inserted', 'is-sealed');
+      rsvpDispatch.classList.remove('is-ready', 'is-creased', 'is-inserted', 'is-sealed');
     }
+    if (rsvpLetterArea) rsvpLetterArea.style.minHeight = '';
+    rsvpPaper.classList.remove('is-morphing-to-letter', 'is-fading-out');
+    if (submitRow) submitRow.classList.remove('is-hiding');
     rsvpPaper.hidden = false;
     form.hidden = false;
     if (submitRow) submitRow.hidden = false;
     status.textContent = '';
-    form.elements.nama.focus();
+    form.elements.nama.focus({ preventScroll: true });
   });
   try {
     if (localStorage.getItem('rsvp-ain-syamim') || localStorage.getItem('rsvp-syamim-ain')) {

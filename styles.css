@@ -28,7 +28,7 @@
   --shadow: rgba(78, 18, 26, .16);
 
   --script: 'Pinyon Script', 'Snell Roundhand', cursive;
-  --script-clear: 'Great Vibes', 'Pinyon Script', cursive;
+  --script-clear: 'Allura', 'Pinyon Script', cursive;
   --serif: 'Cormorant Garamond', 'Cormorant', Georgia, serif;
   --caps: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif;
   --accent: 'Playfair Display', Georgia, serif;
@@ -437,28 +437,32 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .envelope__name {
   margin-top: 10px;
-  font: 400 clamp(1.56rem, 6.6vw, 1.9rem)/1.38 var(--script);
+  font: 700 clamp(1.58rem, 6.7vw, 1.92rem)/1.38 var(--script);
   padding: .12em .28em .18em;
   max-width: 20rem;
   text-wrap: balance;
-  background-color: #9A6E34;
+  background-color: #96682E;
   background-image: linear-gradient(
     112deg,
-    #9A6E34 0%,
-    #9A6E34 calc(var(--shine-pos, 20%) - 8%),
+    #96682E 0%,
+    #96682E calc(var(--shine-pos, 20%) - 8%),
     #C99D5E calc(var(--shine-pos, 20%) - 3%),
     #FFF4CE var(--shine-pos, 20%),
     #C99D5E calc(var(--shine-pos, 20%) + 3%),
-    #9A6E34 calc(var(--shine-pos, 20%) + 8%),
-    #9A6E34 100%
+    #96682E calc(var(--shine-pos, 20%) + 8%),
+    #96682E 100%
   );
   background-size: 100% 100%;
   background-repeat: no-repeat;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  color: #9A6E34;
-  filter: drop-shadow(0 1px 1px rgba(78, 18, 26, .1));
+  color: #96682E;
+  -webkit-text-stroke: 0.55px rgba(150, 104, 46, .65);
+  filter:
+    drop-shadow(0.35px 0 0 rgba(150, 104, 46, .75))
+    drop-shadow(-0.35px 0 0 rgba(150, 104, 46, .75))
+    drop-shadow(0 1px 1px rgba(78, 18, 26, .12));
 }
 
 .cover.is-opening .seal-arc { opacity: 0; }
@@ -761,7 +765,7 @@ html.js [data-reveal].is-visible {
 }
 .invite__salam { font: italic 400 1.35rem/1.45 var(--accent); color: var(--ink); }
 .invite__body { margin-top: 12px; font-size: 1.15rem; color: var(--ink-deep); }
-/* Clear, highly legible wedding calligraphy (Great Vibes) for parents & full couple names */
+/* Clear, highly legible wedding calligraphy (Allura) for parents & full couple names */
 .invite__parents {
   margin: 4px auto 16px;
   padding: 2px 8px;
@@ -769,9 +773,9 @@ html.js [data-reveal].is-visible {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  font: 400 clamp(1.78rem, 7.6vw, 2.2rem)/1.26 var(--script-clear);
+  font: 400 clamp(1.92rem, 8.2vw, 2.35rem)/1.24 var(--script-clear);
   color: var(--ink);
-  -webkit-text-stroke: 0.15px currentColor;
+  -webkit-text-stroke: 0.25px currentColor;
 }
 .invite__parents-amp {
   font: italic 400 .48em/1.2 var(--accent);
@@ -781,31 +785,35 @@ html.js [data-reveal].is-visible {
 }
 .invite__body--soft { margin-top: 18px; font-style: italic; color: var(--ink-soft); }
 .invite__honorific { margin-top: 14px; font: 600 .85rem/1.8 var(--caps); letter-spacing: .14em; color: var(--gold); }
-/* Guest name inside #jemputan shares the exact gold calligraphy + left-to-right shine + tilt style as #guest-name on cover */
+/* Guest name inside #jemputan shares the exact bold gold calligraphy + left-to-right shine + tilt style as #guest-name on cover */
 .invite__guest {
   margin: 8px auto 2px;
-  font: 400 clamp(1.56rem, 6.6vw, 1.9rem)/1.38 var(--script);
+  font: 700 clamp(1.58rem, 6.7vw, 1.92rem)/1.38 var(--script);
   padding: .12em .28em .18em;
   max-width: 20rem;
   text-wrap: balance;
-  background-color: #9A6E34;
+  background-color: #96682E;
   background-image: linear-gradient(
     112deg,
-    #9A6E34 0%,
-    #9A6E34 calc(var(--shine-pos, 20%) - 8%),
+    #96682E 0%,
+    #96682E calc(var(--shine-pos, 20%) - 8%),
     #C99D5E calc(var(--shine-pos, 20%) - 3%),
     #FFF4CE var(--shine-pos, 20%),
     #C99D5E calc(var(--shine-pos, 20%) + 3%),
-    #9A6E34 calc(var(--shine-pos, 20%) + 8%),
-    #9A6E34 100%
+    #96682E calc(var(--shine-pos, 20%) + 8%),
+    #96682E 100%
   );
   background-size: 100% 100%;
   background-repeat: no-repeat;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  color: #9A6E34;
-  filter: drop-shadow(0 1px 1px rgba(78, 18, 26, .1));
+  color: #96682E;
+  -webkit-text-stroke: 0.55px rgba(150, 104, 46, .65);
+  filter:
+    drop-shadow(0.35px 0 0 rgba(150, 104, 46, .75))
+    drop-shadow(-0.35px 0 0 rgba(150, 104, 46, .75))
+    drop-shadow(0 1px 1px rgba(78, 18, 26, .12));
 }
 .invite__couple-full {
   margin: 14px auto 14px;
@@ -814,9 +822,9 @@ html.js [data-reveal].is-visible {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  font: 400 clamp(1.78rem, 7.6vw, 2.2rem)/1.28 var(--script-clear);
+  font: 400 clamp(1.92rem, 8.2vw, 2.35rem)/1.24 var(--script-clear);
   color: var(--ink);
-  -webkit-text-stroke: 0.15px currentColor;
+  -webkit-text-stroke: 0.25px currentColor;
 }
 .invite__couple-full > span {
   display: block;
@@ -1070,6 +1078,9 @@ html.js [data-reveal].is-visible {
    ============================================================= */
 .section--rsvp { padding-top: 44px; padding-bottom: 12px; }
 .panel { margin-top: 24px; text-align: left; }
+.rsvp-letter-area {
+  position: relative;
+}
 /* Rich tactile cotton stationery paper texture & aligned inside the vertical paper crease lines */
 .rsvp-paper {
   position: relative;
@@ -1078,7 +1089,7 @@ html.js [data-reveal].is-visible {
   border-radius: 18px;
   background:
     linear-gradient(180deg, rgba(250, 245, 235, .24) 0%, rgba(240, 230, 214, .34) 100%),
-    #F3EBDD url("assets/envelope-paper.webp?v=20") center / cover;
+    #F3EBDD url("assets/envelope-paper.webp?v=22") center / cover;
   outline: 1px solid rgba(176, 135, 82, .42);
   outline-offset: -8px;
   box-shadow:
@@ -1087,6 +1098,31 @@ html.js [data-reveal].is-visible {
     inset 0 1px 0 rgba(255, 255, 255, .75);
   transform-origin: 50% 50%;
   overflow: hidden;
+  transition:
+    transform .68s cubic-bezier(.25, 1, .5, 1),
+    border-color .55s ease,
+    outline-color .55s ease,
+    box-shadow .55s ease,
+    opacity .45s ease;
+}
+/* Phase 0: Smoothly morph the live form into the letter sheet before folding begins */
+.rsvp-paper.is-morphing-to-letter {
+  transform: translateY(var(--morph-dy, 0px)) scale(var(--morph-sx, .88), var(--morph-sy, .56));
+  border-color: transparent;
+  outline-color: transparent;
+  box-shadow: 0 8px 20px rgba(78, 18, 26, .06);
+}
+.rsvp-paper.is-fading-out {
+  opacity: 0;
+  pointer-events: none;
+}
+.submit-row {
+  transition: opacity .38s ease, transform .38s ease;
+}
+.submit-row.is-hiding {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
 }
 /* Dedicated cotton-linen paper fiber grain overlay inside the form letter */
 .rsvp-paper::before {
@@ -1109,12 +1145,21 @@ html.js [data-reveal].is-visible {
   transform-origin: 50% 50%;
 }
 
-/* 3D Tri-Fold Stage: Simple Plain Envelope + Choreographed Gentle Folding & Inside-Pocket Placement */
+/* 3D Tri-Fold Stage: Overlays in-place inside .rsvp-letter-area so the page never scrolls or jumps */
 .rsvp-dispatch {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
   padding: 12px 0 24px;
   display: flex;
   justify-content: center;
   align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .42s ease;
+}
+.rsvp-dispatch.is-ready {
+  opacity: 1;
 }
 .dispatch-scene {
   position: relative;
@@ -1215,6 +1260,16 @@ html.js [data-reveal].is-visible {
   transform-origin: 0 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  transition: opacity .05s linear;
+}
+/* Hide the front text at the exact 90deg midpoint of each fold so the back of the folded flap is clean plain paper */
+.rsvp-dispatch.is-creased .fold-letter__panel--top .fold-letter__slice {
+  opacity: 0;
+  transition-delay: .46s;
+}
+.rsvp-dispatch.is-creased .fold-letter__panel--bot .fold-letter__slice {
+  opacity: 0;
+  transition-delay: .88s;
 }
 .fold-letter__panel--top {
   top: 0;
