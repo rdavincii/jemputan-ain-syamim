@@ -417,52 +417,50 @@
     ];
     const makeMote = (mode) => {
       const isBurst = mode === 'burst';
-      const isScroll = mode === 'scroll';
       const angle = Math.random() * Math.PI * 2;
-      const spd = isBurst ? (0.45 + Math.random() * 1.5) : 0;
+      const spd = isBurst ? (0.35 + Math.random() * 1.1) : 0;
       const tone = goldTones[Math.floor(Math.random() * goldTones.length)];
       return {
         x: isBurst ? (w * 0.5 + (Math.random() - 0.5) * 48) : (Math.random() * w),
         y: isBurst ? (h * 0.52 + (Math.random() - 0.5) * 36) : (Math.random() * h),
-        size: 1.2 + Math.random() * 1.45, // Organic gold dust (no star shapes)
+        size: 1.2 + Math.random() * 1.4, // Organic gold dust (no star shapes)
         shape: shapes[Math.floor(Math.random() * shapes.length)],
         tone,
-        depth: 0.35 + Math.random() * 0.9, // Parallax & scroll-speed multiplier
-        vx: isBurst ? Math.cos(angle) * spd : (Math.random() - 0.5) * 0.22,
-        vy: isBurst ? (Math.sin(angle) * spd - 0.22) : (-0.08 - Math.random() * 0.2),
+        depth: 0.4 + Math.random() * 0.65, // Balanced parallax depth for steady floating
+        vx: isBurst ? Math.cos(angle) * spd : (Math.random() - 0.5) * 0.09,
+        vy: isBurst ? (Math.sin(angle) * spd - 0.16) : (-0.055 - Math.random() * 0.075),
         rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.045,
+        rotSpeed: (Math.random() - 0.5) * 0.014,
         tumble: Math.random() * Math.PI * 2,
-        tumbleSpeed: 0.022 + Math.random() * 0.038,
-        alpha: isBurst ? 0.95 : (isScroll ? (0.62 + Math.random() * 0.34) : (0.52 + Math.random() * 0.42)),
+        tumbleSpeed: 0.007 + Math.random() * 0.011,
+        alpha: isBurst ? 0.92 : (0.54 + Math.random() * 0.36),
         phase: Math.random() * Math.PI * 2,
-        speed: 0.018 + Math.random() * 0.028,
-        burst: isBurst,
-        scrollExtra: isScroll
+        speed: 0.008 + Math.random() * 0.010,
+        burst: isBurst
       };
     };
 
     const particles = [];
-    // Halved dust particle count (230 ambient motes + 46 ribbon-untie burst motes, zero star particles)
-    for (let i = 0; i < 230; i++) particles.push(makeMote('ambient'));
-    for (let i = 0; i < 46; i++) particles.push(makeMote('burst'));
+    // Reduced by 1/4 (230 -> 172 ambient motes, 46 -> 34 burst motes, zero star particles, steady floating)
+    for (let i = 0; i < 172; i++) particles.push(makeMote('ambient'));
+    for (let i = 0; i < 34; i++) particles.push(makeMote('burst'));
 
     let prevScrollY = window.scrollY;
     let scrollMomentum = 0;
 
     const drawMoteShape = (p, tw) => {
       const s = p.size;
-      const flip = Math.max(0.38, Math.abs(Math.cos(p.tumble)));
+      const flip = Math.max(0.42, Math.abs(Math.cos(p.tumble)));
       ctx.save();
       ctx.translate(p.x, p.y);
       ctx.rotate(p.rot);
       ctx.scale(1, flip);
 
       // Rich high-contrast metallic gold against warm ivory #F7F3EC paper
-      const glintBoost = flip > 0.8 ? 1.22 : 1.0;
-      const a = Math.min(0.98, tw * glintBoost);
+      const glintBoost = flip > 0.82 ? 1.18 : 1.0;
+      const a = Math.min(0.96, tw * glintBoost);
       const [r, g, b] = p.tone;
-      ctx.fillStyle = flip > 0.82
+      ctx.fillStyle = flip > 0.84
         ? `rgba(232, 178, 62, ${a.toFixed(3)})`
         : `rgba(${r}, ${g}, ${b}, ${a.toFixed(3)})`;
 
@@ -497,66 +495,43 @@
       const dyScroll = curScrollY - prevScrollY;
       prevScrollY = curScrollY;
 
-      // Coupled scroll velocity with smooth air-drag decay
-      scrollMomentum = scrollMomentum * 0.88 + dyScroll * 0.25;
-      const clampedMomentum = Math.max(-26, Math.min(26, scrollMomentum));
-
-      // While guest is scrolling, stir up additional gold dust motes (halved cap: 290 max)
-      if (Math.abs(dyScroll) > 1.2 && particles.length < 290) {
-        const spawnCount = Math.min(4, Math.ceil(Math.abs(dyScroll) * 0.1));
-        for (let s = 0; s < spawnCount && particles.length < 290; s++) {
-          const m = makeMote('scroll');
-          if (Math.random() < 0.55) {
-            m.y = dyScroll > 0
-              ? (h * (0.65 + Math.random() * 0.38))
-              : (h * (Math.random() * 0.35));
-          } else {
-            m.y = Math.random() * h;
-          }
-          particles.push(m);
-        }
-      }
+      // Smoothly damped scroll glide so particles float steadily without jerking
+      scrollMomentum = scrollMomentum * 0.92 + dyScroll * 0.08;
+      const clampedMomentum = Math.max(-8, Math.min(8, scrollMomentum));
 
       ctx.clearRect(0, 0, w, h);
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.phase += p.speed;
-        p.rot += p.rotSpeed + clampedMomentum * 0.004;
-        p.tumble += p.tumbleSpeed + Math.abs(clampedMomentum) * 0.006;
+        p.rot += p.rotSpeed + clampedMomentum * 0.0015;
+        p.tumble += p.tumbleSpeed + Math.abs(clampedMomentum) * 0.002;
 
-        // Floating drift + scroll-speed coupling + tilt parallax
-        p.x += p.vx + Math.sin(p.phase) * 0.14 + smoothTiltX * 0.22 * p.depth;
-        p.y += p.vy - clampedMomentum * p.depth * 0.48;
+        // Steady floating drift + gentle scroll & tilt parallax
+        p.x += p.vx + Math.sin(p.phase) * 0.08 + smoothTiltX * 0.14 * p.depth;
+        p.y += p.vy - clampedMomentum * p.depth * 0.22;
 
         if (p.burst) {
-          p.vx *= 0.982;
-          p.vy = p.vy * 0.982 - 0.003;
-          p.alpha -= 0.005;
+          p.vx *= 0.985;
+          p.vy = p.vy * 0.985 - 0.002;
+          p.alpha -= 0.0045;
           if (p.alpha <= 0.02) {
             particles.splice(i, 1);
             continue;
           }
         } else {
-          if (p.scrollExtra && Math.abs(clampedMomentum) < 0.4) {
-            p.alpha -= 0.003;
-            if (p.alpha <= 0.02) {
-              particles.splice(i, 1);
-              continue;
-            }
-          }
-          // Seamless wrap with randomized depth-staggered entry so scrolling never leaves a gap
+          // Seamless wrap so steady floating particles continuously fill the screen
           if (p.y < -12) {
-            p.y = h + Math.random() * 24;
+            p.y = h + 6 + Math.random() * 12;
             p.x = Math.random() * w;
           } else if (p.y > h + 12) {
-            p.y = -Math.random() * 24;
+            p.y = -6 - Math.random() * 12;
             p.x = Math.random() * w;
           }
           if (p.x < -10) p.x = w + 10;
           else if (p.x > w + 10) p.x = -10;
         }
 
-        const twinkle = p.burst ? p.alpha : p.alpha * (0.68 + 0.32 * Math.sin(p.phase));
+        const twinkle = p.burst ? p.alpha : p.alpha * (0.76 + 0.24 * Math.sin(p.phase));
         drawMoteShape(p, twinkle);
       }
       requestAnimationFrame(renderDust);

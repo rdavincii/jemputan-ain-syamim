@@ -38,6 +38,7 @@
 
   --script: 'Pinyon Script', 'Snell Roundhand', cursive;
   --script-clear: 'Mantiques', 'Cormorant Garamond', cursive;
+  --script-venue: 'Allura', 'Pinyon Script', cursive;
   --serif: 'Cormorant Garamond', 'Cormorant', Georgia, serif;
   --caps: 'Cormorant SC', 'Cormorant Garamond', Georgia, serif;
   --accent: 'Playfair Display', Georgia, serif;
@@ -905,7 +906,7 @@ html.js [data-reveal].is-visible {
 }
 .countdown__cell { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .countdown__cell + .countdown__cell { border-left: 1px solid var(--line); }
-.countdown__num { font: 400 clamp(2.25rem, 10vw, 2.85rem)/1.18 var(--script-clear); color: var(--ink); min-width: 2ch; }
+.countdown__num { font: 400 clamp(2.35rem, 10.2vw, 2.95rem)/1.12 var(--script-venue); color: var(--ink); min-width: 2ch; }
 .countdown__lbl { font: 600 .7rem/1 var(--caps); letter-spacing: .22em; text-transform: uppercase; color: var(--gold); padding-left: .22em; }
 .countdown__done { margin: 16px auto; max-width: 20rem; font-style: italic; }
 
@@ -947,10 +948,13 @@ html.js [data-reveal].is-visible {
   box-shadow: 0 10px 28px rgba(78, 18, 26, .05);
   scroll-margin-top: 32px;
 }
+/* Strictly TWO fonts inside #lokasi (.venue__card):
+   1) Cormorant (var(--caps) / var(--serif)) for WALIMATUL URUS, HINGGA, BERTEMPAT DI, and PT 602...
+   2) Allura (var(--script-venue)) — a refined, highly legible calligraphy font for Date, Time, and Venue Name */
 .venue__label { font: 600 .8125rem/1 var(--caps); letter-spacing: .34em; text-transform: uppercase; color: var(--gold); padding-left: .34em; }
-.venue__date { margin-top: 10px; font: italic 400 1.12rem/1.35 var(--accent); color: var(--ink-soft); }
-.venue__time { margin-top: 6px; font: 400 clamp(1.75rem, 7.6vw, 2.12rem)/1.3 var(--script-clear); text-wrap: balance; color: var(--ink); }
-.venue__to { display: block; font: 600 .72rem/1.8 var(--caps); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
+.venue__date { margin-top: 8px; font: 400 clamp(1.85rem, 7.8vw, 2.18rem)/1.22 var(--script-venue); color: var(--ink); padding: 0 6px; }
+.venue__time { margin-top: 4px; font: 400 clamp(1.92rem, 8.2vw, 2.28rem)/1.22 var(--script-venue); text-wrap: balance; color: var(--ink); }
+.venue__to { display: block; margin: 2px 0; font: 600 .72rem/1.8 var(--caps); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
 .venue__card .rule { margin: 14px auto; }
 .venue__sub {
   font: 600 .78rem/1.2 var(--caps);
@@ -959,7 +963,7 @@ html.js [data-reveal].is-visible {
   color: var(--gold);
   padding-left: .28em;
 }
-.venue__place { margin-top: 6px; font: 400 clamp(1.85rem, 8.2vw, 2.25rem)/1.2 var(--script); color: var(--ink); padding: 0 8px; }
+.venue__place { margin-top: 6px; font: 400 clamp(2.05rem, 8.8vw, 2.45rem)/1.18 var(--script-venue); color: var(--ink); padding: 0 8px; }
 .venue__addr { margin: 4px auto 0; max-width: 17rem; font-style: normal; font-size: 1rem; line-height: 1.45; color: var(--ink-soft); }
 .venue__links { margin-top: 14px; display: flex; justify-content: center; align-items: center; gap: 16px; }
 .map-icon-btn {
