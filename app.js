@@ -217,8 +217,16 @@
 
   if (C.music) {
     audio.src = C.music;
+    audio.loop = true;
     audio.volume = 0.36;
     musicBtn.hidden = false;
+    // Seamless loop fallback in case mobile browser reaches EOF
+    audio.addEventListener('ended', () => {
+      if (!soundMuted) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      }
+    });
     musicBtn.addEventListener('click', () => {
       if (audio.paused) {
         soundMuted = false;
@@ -263,7 +271,7 @@
   const mf = $('#map-frame');
   if (mf) mf.src = `https://maps.google.com/maps?q=${q}&z=15&output=embed`;
 
-  const toCal = (iso) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const toCal = (iso) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const calBtn = $('#cal-btn');
   calBtn.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
     + `&text=${encodeURIComponent(C.title)}`
@@ -418,7 +426,7 @@
     const makeMote = (mode) => {
       const isBurst = mode === 'burst';
       const angle = Math.random() * Math.PI * 2;
-      const spd = isBurst ? (0.35 + Math.random() * 1.1) : 0;
+      const spd = isBurst ? (0.35 + Math.random() * 1.1) : (0.04 + Math.random() * 0.08);
       const tone = goldTones[Math.floor(Math.random() * goldTones.length)];
       return {
         x: isBurst ? (w * 0.5 + (Math.random() - 0.5) * 48) : (Math.random() * w),
@@ -426,27 +434,25 @@
         size: 1.2 + Math.random() * 1.4, // Organic gold dust (no star shapes)
         shape: shapes[Math.floor(Math.random() * shapes.length)],
         tone,
-        depth: 0.4 + Math.random() * 0.65, // Balanced parallax depth for steady floating
-        vx: isBurst ? Math.cos(angle) * spd : (Math.random() - 0.5) * 0.09,
-        vy: isBurst ? (Math.sin(angle) * spd - 0.16) : (-0.055 - Math.random() * 0.075),
+        depth: 0.4 + Math.random() * 0.65,
+        vx: Math.cos(angle) * spd,
+        vy: isBurst ? (Math.sin(angle) * spd - 0.14) : (Math.sin(angle) * spd - 0.03),
         rot: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.014,
+        rotSpeed: (Math.random() - 0.5) * 0.012,
         tumble: Math.random() * Math.PI * 2,
-        tumbleSpeed: 0.007 + Math.random() * 0.011,
+        tumbleSpeed: 0.006 + Math.random() * 0.010,
         alpha: isBurst ? 0.92 : (0.54 + Math.random() * 0.36),
         phase: Math.random() * Math.PI * 2,
+        phaseY: Math.random() * Math.PI * 2,
         speed: 0.008 + Math.random() * 0.010,
         burst: isBurst
       };
     };
 
     const particles = [];
-    // Reduced by 1/4 (230 -> 172 ambient motes, 46 -> 34 burst motes, zero star particles, steady floating)
+    // Steady floating gold dust (172 ambient motes + 34 burst motes, zero star particles, unaffected by scroll)
     for (let i = 0; i < 172; i++) particles.push(makeMote('ambient'));
     for (let i = 0; i < 34; i++) particles.push(makeMote('burst'));
-
-    let prevScrollY = window.scrollY;
-    let scrollMomentum = 0;
 
     const drawMoteShape = (p, tw) => {
       const s = p.size;
@@ -491,24 +497,17 @@
     };
 
     const renderDust = () => {
-      const curScrollY = window.scrollY;
-      const dyScroll = curScrollY - prevScrollY;
-      prevScrollY = curScrollY;
-
-      // Smoothly damped scroll glide so particles float steadily without jerking
-      scrollMomentum = scrollMomentum * 0.92 + dyScroll * 0.08;
-      const clampedMomentum = Math.max(-8, Math.min(8, scrollMomentum));
-
       ctx.clearRect(0, 0, w, h);
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.phase += p.speed;
-        p.rot += p.rotSpeed + clampedMomentum * 0.0015;
-        p.tumble += p.tumbleSpeed + Math.abs(clampedMomentum) * 0.002;
+        p.phaseY += p.speed * 0.85;
+        p.rot += p.rotSpeed;
+        p.tumble += p.tumbleSpeed;
 
-        // Steady floating drift + gentle scroll & tilt parallax
-        p.x += p.vx + Math.sin(p.phase) * 0.08 + smoothTiltX * 0.14 * p.depth;
-        p.y += p.vy - clampedMomentum * p.depth * 0.22;
+        // Always floating gently around on its own (scroll has zero effect on dust)
+        p.x += p.vx + Math.sin(p.phase) * 0.11 + smoothTiltX * 0.10 * p.depth;
+        p.y += p.vy + Math.cos(p.phaseY) * 0.08;
 
         if (p.burst) {
           p.vx *= 0.985;
@@ -519,14 +518,9 @@
             continue;
           }
         } else {
-          // Seamless wrap so steady floating particles continuously fill the screen
-          if (p.y < -12) {
-            p.y = h + 6 + Math.random() * 12;
-            p.x = Math.random() * w;
-          } else if (p.y > h + 12) {
-            p.y = -6 - Math.random() * 12;
-            p.x = Math.random() * w;
-          }
+          // Seamless wrap on all 4 edges so particles continuously float around the screen
+          if (p.y < -10) p.y = h + 10;
+          else if (p.y > h + 10) p.y = -10;
           if (p.x < -10) p.x = w + 10;
           else if (p.x > w + 10) p.x = -10;
         }
@@ -569,6 +563,84 @@
         }
       }, tHide);
     }, tGone);
+  }
+
+  /* ---------- Footer Wax Seal Click: Reverse Opening Animation back to Sealed Envelope ---------- */
+  const closingSealBtn = $('#closing-seal-btn');
+  function reverseToSealedCover() {
+    if (state !== 'open') return;
+    state = 'reversing';
+    clearTimeout(scrollHintTimer);
+    clearTimeout(sealPromptTimer);
+    clearTimeout(ribbonPromptTimer);
+    if (heroScroll) heroScroll.classList.remove('is-shown');
+    if (sealArc) sealArc.classList.remove('is-shown');
+    if (ribbonHint) ribbonHint.classList.remove('is-shown');
+    if (navigator.vibrate) navigator.vibrate(10);
+    dock.classList.remove('is-shown');
+
+    if (reduce) {
+      window.scrollTo(0, 0);
+      document.body.classList.add('is-locked');
+      setBow(0, 0);
+      env.hidden = false;
+      cover.hidden = false;
+      cover.classList.remove('is-gone', 'is-untied', 'is-opening', 'is-reversing');
+      bow.setAttribute('tabindex', '-1');
+      state = 'sealed';
+      env.focus({ preventScroll: true });
+      return;
+    }
+
+    // Scroll smoothly back to top while reversing the ribbon & envelope opening sequence
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    playSfx('ribbon');
+
+    // Prepare #cover in its opened state so it can animate in reverse
+    setBow(0, 0);
+    env.hidden = false;
+    cover.hidden = false;
+    cover.classList.remove('is-gone');
+    cover.classList.add('is-reversing', 'is-opening', 'is-untied');
+    void cover.offsetWidth;
+
+    // Step 1 (120ms): Ribbon bands slide back together & bow re-ties at center
+    setTimeout(() => {
+      cover.classList.remove('is-untied');
+    }, 120);
+
+    // Step 2 (960ms): Envelope slides up from bottom, flap folds shut, and wax seal & text appear
+    setTimeout(() => {
+      playSfx('seal');
+      cover.classList.remove('is-opening');
+    }, 960);
+
+    // Step 3 (2450ms): Lock at top in 'sealed' state ready for the guest to tap the wax seal again
+    setTimeout(() => {
+      window.scrollTo(0, 0);
+      document.body.classList.add('is-locked');
+      cover.classList.remove('is-reversing');
+      bow.setAttribute('tabindex', '-1');
+      state = 'sealed';
+      env.focus({ preventScroll: true });
+      if (sealArc) {
+        sealPromptTimer = setTimeout(() => {
+          if (state === 'sealed') {
+            sealArc.classList.add('is-shown');
+          }
+        }, 5000);
+      }
+    }, 2450);
+  }
+
+  if (closingSealBtn) {
+    closingSealBtn.addEventListener('click', reverseToSealedCover);
+    closingSealBtn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        reverseToSealedCover();
+      }
+    });
   }
 
   /* ---------- One-Time Scroll Reveal (text stays intact once revealed, never disappears) ---------- */
@@ -949,32 +1021,32 @@
     foldLetter.style.setProperty('--float-dy', `${floatDy}px`);
     foldLetter.style.setProperty('--insert-dy', `${insertDy}px`);
 
-    // Step 1 (0ms -> 220ms): Seamless 1:1 handoff from #rsvp-paper to #fold-letter (zero shrinking, full left/right texture)
+    // Step 1 (0ms -> 180ms): Seamless 1:1 handoff from #rsvp-paper to #fold-letter (zero shrinking, full left/right texture)
     rsvpDispatch.classList.add('is-ready');
     rsvpPaper.classList.add('is-fading-out');
     if (submitRow) submitRow.classList.add('is-hiding');
 
-    // Step 2 (260ms): Fold in three at full size — top 1/3 to middle (0.82s), then bottom 1/3 to middle (+0.78s -> finishes at 1860ms)
+    // Step 2 (180ms): Dissolve form text & fold in three at full size — top 1/3 to middle (0.78s), then bottom 1/3 to middle (+0.72s -> finishes at 1680ms)
     setTimeout(() => {
       rsvpDispatch.classList.add('is-creased');
-    }, 260);
+    }, 180);
 
-    // Step 3a (1880ms): Envelope appears in the middle while folded letter floats gently above its open mouth
+    // Step 3a (1660ms): Envelope appears in the middle while folded letter floats gently above its open mouth
     setTimeout(() => {
       rsvpDispatch.classList.add('is-floating');
-    }, 1880);
+    }, 1660);
 
-    // Step 3b (2620ms): Folded letter glides down and fills neatly inside the centered envelope pocket
+    // Step 3b (2360ms): Folded letter glides down and fills neatly inside the centered envelope pocket
     setTimeout(() => {
       rsvpDispatch.classList.add('is-inserted');
-    }, 2620);
+    }, 2360);
 
-    // Step 4 (3620ms): Gently fold envelope top flap down & stamp with AS wax seal
+    // Step 4 (3250ms): Gently fold envelope top flap down & stamp with AS wax seal
     setTimeout(() => {
       rsvpDispatch.classList.add('is-sealed');
-    }, 3620);
+    }, 3250);
 
-    // Step 5 (5350ms): Transition smoothly to thank-you message without scrolling the page
+    // Step 5 (4950ms): Transition smoothly to thank-you message without scrolling the page
     setTimeout(() => {
       rsvpDispatch.classList.remove('is-ready', 'is-creased', 'is-floating', 'is-inserted', 'is-sealed');
       rsvpDispatch.hidden = true;
@@ -987,7 +1059,7 @@
       thanks.hidden = false;
       if (rsvpLetterArea) rsvpLetterArea.style.minHeight = '';
       thanks.focus({ preventScroll: true });
-    }, 5350);
+    }, 4950);
   }
 
   form.addEventListener('submit', async (e) => {

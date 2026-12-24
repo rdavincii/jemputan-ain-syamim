@@ -482,6 +482,22 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .cover.is-opening .envelope { transform: translateY(104%); opacity: 0; pointer-events: none; }
 .cover.is-opening .envelope { transition-delay: .55s, .9s; }
 
+/* Reverse opening choreography when clicking the footer wax seal:
+   1) Ribbon & bow tie back together (0s -> 0.9s)
+   2) Envelope slides up from bottom (0s -> 0.85s), flap folds shut (.55s -> 1.35s), seal & text appear (1.05s -> 1.45s) */
+.cover.is-reversing .envelope {
+  transition: transform .88s var(--ease-io) 0s, opacity .45s ease 0s;
+}
+.cover.is-reversing .envelope__flap {
+  transition: transform .85s var(--ease-io) .52s;
+}
+.cover.is-reversing .envelope__seal {
+  transition: transform .45s var(--ease-out) 1.02s, opacity .45s ease 1.02s;
+}
+.cover.is-reversing .envelope__text {
+  transition: opacity .45s ease 1.08s;
+}
+
 /* Stage 2: watercolor crimson-rose silk ribbon and bow across the garden */
 .ribbon {
   position: absolute;
@@ -652,7 +668,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   color: var(--ink-soft);
 }
 .hero__names {
-  margin: 16px auto 16px;
+  margin: 16px auto 12px;
   padding: 6px 18px 10px;
   display: inline-block;
   text-align: center;
@@ -660,6 +676,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
   color: var(--ink);
 }
 .hero__amp { display: inline-block; font: italic 400 .42em/1.1 var(--accent); margin: 2px 0; }
+.hero__hashtag {
+  margin-top: 4px;
+  font: 600 .875rem/1.2 var(--caps);
+  letter-spacing: .24em;
+  padding-left: .24em;
+  color: var(--gold);
+}
 .hero__date { margin-top: 4px; font: italic 400 1.15rem/1.4 var(--accent); color: var(--ink-deep); }
 /* Appears only if the user hasn't scrolled 10s after opening */
 .hero__scroll {
@@ -911,9 +934,15 @@ html.js [data-reveal].is-visible {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
 }
-.countdown__cell { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.countdown__cell { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .countdown__cell + .countdown__cell { border-left: 1px solid var(--line); }
-.countdown__num { font: 400 clamp(2.35rem, 10.2vw, 2.95rem)/1.12 var(--script-venue); color: var(--ink); min-width: 2ch; }
+.countdown__num {
+  font: 400 clamp(1.75rem, 7.6vw, 2.15rem)/1.2 var(--parents-serif);
+  letter-spacing: .05em;
+  color: var(--ink);
+  -webkit-text-stroke: 0.42px currentColor;
+  min-width: 2ch;
+}
 .countdown__lbl { font: 600 .7rem/1 var(--caps); letter-spacing: .22em; text-transform: uppercase; color: var(--gold); padding-left: .22em; }
 .countdown__done { margin: 16px auto; max-width: 20rem; font-style: italic; }
 
@@ -955,13 +984,37 @@ html.js [data-reveal].is-visible {
   box-shadow: 0 10px 28px rgba(78, 18, 26, .05);
   scroll-margin-top: 32px;
 }
-/* Strictly TWO fonts inside #lokasi (.venue__card):
-   1) Cormorant (var(--caps) / var(--serif)) for WALIMATUL URUS, HINGGA, BERTEMPAT DI, and PT 602...
-   2) Allura (var(--script-venue)) — a refined, highly legible calligraphy font for Date, Time, and Venue Name */
+/* #lokasi (.venue__card):
+   1) Cormorant (var(--caps) / var(--serif)) for WALIMATULURUS, HINGGA, BERTEMPAT DI, and PT 602...
+   2) Alice (var(--parents-serif), matching Ismail bin Daud) for Date, Time, and Venue Name */
 .venue__label { font: 600 .8125rem/1 var(--caps); letter-spacing: .34em; text-transform: uppercase; color: var(--gold); padding-left: .34em; }
-.venue__date { margin-top: 8px; font: 400 clamp(1.85rem, 7.8vw, 2.18rem)/1.22 var(--script-venue); color: var(--ink); padding: 0 6px; }
-.venue__time { margin-top: 4px; font: 400 clamp(1.92rem, 8.2vw, 2.28rem)/1.22 var(--script-venue); text-wrap: balance; color: var(--ink); }
-.venue__to { display: block; margin: 2px 0; font: 600 .72rem/1.8 var(--caps); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); }
+.venue__date {
+  margin-top: 12px;
+  font: 400 clamp(1.04rem, 4.3vw, 1.2rem)/1.38 var(--parents-serif);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  -webkit-text-stroke: 0.4px currentColor;
+  padding: 0 6px;
+}
+.venue__time {
+  margin-top: 8px;
+  font: 400 clamp(1.04rem, 4.3vw, 1.2rem)/1.42 var(--parents-serif);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--ink);
+  -webkit-text-stroke: 0.4px currentColor;
+}
+.venue__to {
+  display: block;
+  margin: 5px 0;
+  font: 600 .72rem/1.8 var(--caps);
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  -webkit-text-stroke: 0;
+}
 .venue__card .rule { margin: 14px auto; }
 .venue__sub {
   font: 600 .78rem/1.2 var(--caps);
@@ -970,8 +1023,16 @@ html.js [data-reveal].is-visible {
   color: var(--gold);
   padding-left: .28em;
 }
-.venue__place { margin-top: 6px; font: 400 clamp(2.05rem, 8.8vw, 2.45rem)/1.18 var(--script-venue); color: var(--ink); padding: 0 8px; }
-.venue__addr { margin: 4px auto 0; max-width: 17rem; font-style: normal; font-size: 1rem; line-height: 1.45; color: var(--ink-soft); }
+.venue__place {
+  margin-top: 10px;
+  font: 400 clamp(1.1rem, 4.6vw, 1.28rem)/1.38 var(--parents-serif);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  -webkit-text-stroke: 0.42px currentColor;
+  padding: 0 8px;
+}
+.venue__addr { margin: 6px auto 0; max-width: 17rem; font-style: normal; font-size: 1rem; line-height: 1.45; color: var(--ink-soft); }
 .venue__links { margin-top: 14px; display: flex; justify-content: center; align-items: center; gap: 16px; }
 .map-icon-btn {
   display: inline-flex;
@@ -1125,7 +1186,9 @@ html.js [data-reveal].is-visible {
 }
 .rsvp-paper.is-fading-out {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
+  transition: opacity .08s linear, visibility 0s linear .08s;
 }
 .submit-row {
   transition: opacity .35s ease, transform .35s ease;
@@ -1268,7 +1331,7 @@ html.js [data-reveal].is-visible {
     inset 0 -1px 0 rgba(176, 135, 82, .22),
     inset 0 0 28px rgba(138, 96, 52, .08);
   transform-style: preserve-3d;
-  transition: transform .82s cubic-bezier(.4, 0, .2, 1), border-color .82s ease, box-shadow .82s ease;
+  transition: transform .84s cubic-bezier(.45, 0, .55, 1), border-color .84s ease, box-shadow .84s ease;
 }
 /* Maintain the inner vertical gold frame lines and cotton grain on all 3 panels during folding */
 .fold-letter__panel::before {
@@ -1300,7 +1363,7 @@ html.js [data-reveal].is-visible {
   top: 0;
   pointer-events: none;
   transform-origin: 0 0;
-  transition: opacity .04s linear;
+  transition: opacity .12s ease;
 }
 .fold-letter__panel--top {
   top: 0;
@@ -1338,31 +1401,24 @@ html.js [data-reveal].is-visible {
   border-radius: 0 0 11px 11px;
 }
 
-/* Sequential 3-Fold at 1:1 full size — keeps the left & right side embossed paper texture intact:
-   1) Top panel folds down to middle (0s -> 0.82s), lying 100% flat (-180deg, +1px world Z)
-   2) Bottom panel folds up to middle (0.78s -> 1.60s), lying 100% flat (180deg, +2px world Z) */
+/* Sequential 3-Fold at 1:1 full size — keeps the left & right side embossed paper texture intact,
+   and dissolves the form text right as the fold begins so form text never shows while folding:
+   1) Top panel folds down to middle (0s -> 0.78s)
+   2) Bottom panel folds up to middle (0.72s -> 1.50s) */
+.rsvp-dispatch.is-creased .fold-letter__slice {
+  opacity: 0;
+  transition: opacity .2s ease 0s;
+}
 .rsvp-dispatch.is-creased .fold-letter__panel--top {
   transform: rotateX(-180deg) translateZ(-1px);
   border-radius: 0;
   box-shadow: 0 -2px 6px rgba(78, 18, 26, .08), inset 0 0 24px rgba(138, 96, 52, .12);
 }
-.rsvp-dispatch.is-creased .fold-letter__panel--top .fold-letter__slice {
-  opacity: 0;
-  transition-delay: .38s;
-}
-.rsvp-dispatch.is-creased .fold-letter__panel--mid .fold-letter__slice {
-  opacity: 0;
-  transition-delay: .38s;
-}
 .rsvp-dispatch.is-creased .fold-letter__panel--bot {
   transform: rotateX(180deg) translateZ(-2px);
   border-radius: 6px;
   box-shadow: 0 2px 8px rgba(78, 18, 26, .10), inset 0 0 24px rgba(138, 96, 52, .12);
-  transition-delay: .78s;
-}
-.rsvp-dispatch.is-creased .fold-letter__panel--bot .fold-letter__slice {
-  opacity: 0;
-  transition-delay: 1.16s;
+  transition-delay: .72s;
 }
 
 /* Step 3a (`.is-floating`): Envelope appears in the middle while the folded letter floats gently
@@ -1822,9 +1878,17 @@ html.js [data-reveal].is-visible {
   width: 104px;
   height: 104px;
   margin: 0 auto 12px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   filter: drop-shadow(0 8px 14px rgba(78, 18, 26, .28));
   transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-  transition: transform .25s ease-out;
+  transition: transform .25s ease-out, filter .2s ease;
+}
+.closing__seal-wrap:hover {
+  filter: drop-shadow(0 10px 18px rgba(78, 18, 26, .36)) brightness(1.04);
+}
+.closing__seal-wrap:active {
+  transform: scale(.94) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
 }
 .closing__seal { width: 100%; height: 100%; object-fit: contain; }
 .closing__ar { position: relative; z-index: 2; font: 400 1.45rem/1.85 var(--arabic); color: var(--ink-deep); }
