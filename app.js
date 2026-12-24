@@ -570,9 +570,12 @@
   function reverseToSealedCover() {
     if (state !== 'open') return;
     state = 'reversing';
+    userHasScrolled = false;
     clearTimeout(scrollHintTimer);
     clearTimeout(sealPromptTimer);
     clearTimeout(ribbonPromptTimer);
+    // Hide the hero content (Walimatulurus, Ain & Syamim, #AinFoundMim) so it re-enters freshly when reopened
+    hero.classList.remove('is-in');
     if (heroScroll) heroScroll.classList.remove('is-shown');
     if (sealArc) sealArc.classList.remove('is-shown');
     if (ribbonHint) ribbonHint.classList.remove('is-shown');

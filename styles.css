@@ -676,12 +676,33 @@ button, input, select, textarea { font: inherit; color: inherit; }
   color: var(--ink);
 }
 .hero__amp { display: inline-block; font: italic 400 .42em/1.1 var(--accent); margin: 2px 0; }
+/* #AinFoundMim: Same Pinyon Script font & crimson (--ink) fill color as Ain & Syamim above,
+   with a radiant gold sparkle that shines strictly along the outer edge of the letters */
 .hero__hashtag {
+  position: relative;
+  display: inline-block;
   margin-top: 4px;
-  font: 600 .875rem/1.2 var(--caps);
-  letter-spacing: .24em;
-  padding-left: .24em;
-  color: var(--gold);
+  padding: 4px 14px 8px;
+  font: 400 clamp(1.68rem, 7.2vw, 2.05rem)/1.22 var(--script);
+  color: var(--ink);
+  paint-order: stroke fill;
+  -webkit-text-fill-color: var(--ink);
+  -webkit-text-stroke: 1.55px transparent;
+  background-image: linear-gradient(
+    112deg,
+    rgba(176, 135, 82, .22) 0%,
+    rgba(176, 135, 82, .22) calc(var(--shine-pos, 20%) - 7%),
+    #D8AB61 calc(var(--shine-pos, 20%) - 2.5%),
+    #FFFDF4 var(--shine-pos, 20%),
+    #D8AB61 calc(var(--shine-pos, 20%) + 2.5%),
+    rgba(176, 135, 82, .22) calc(var(--shine-pos, 20%) + 7%),
+    rgba(176, 135, 82, .22) 100%
+  );
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 2px rgba(243, 212, 155, .45));
 }
 .hero__date { margin-top: 4px; font: italic 400 1.15rem/1.4 var(--accent); color: var(--ink-deep); }
 /* Appears only if the user hasn't scrolled 10s after opening */
@@ -724,7 +745,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 .arch__img { position: absolute; left: 50%; bottom: 9%; z-index: 2; width: min(46%, 220px); height: auto; transform: translateX(-50%); }
-html.js [data-enter] { opacity: 0; transform: translateY(12px); }
+html.js [data-enter] {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity .35s ease, transform .35s ease;
+}
 html.js .hero.is-in [data-enter] {
   opacity: 1;
   transform: none;
